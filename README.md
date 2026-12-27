@@ -66,8 +66,12 @@ Install with your AUR helper:
 
 ```sh
 yay -S pigment-launcher        # latest release
+yay -S pigment-launcher-bin    # latest release, prebuilt (nothing to compile)
 yay -S pigment-launcher-git    # builds the latest git main
 ```
+
+`pigment-launcher-bin` installs the binary GitHub Actions builds from the
+release tag, so it needs no Rust toolchain.
 
 Works on Arch and its derivatives (CachyOS, EndeavourOS, Manjaro). See
 [COMPATIBILITY.md](COMPATIBILITY.md) for per-distro notes.
