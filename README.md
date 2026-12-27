@@ -1,15 +1,16 @@
 # Pigment
 
+A Bloxstrap-style Roblox launcher for Linux: settings, profiles, FastFlags and mods for Sober, without hand-editing JSON.
+
 **[Website](https://pigmentlab.net/)** ·
 **[Documentation](https://pigmentlab.net/guide.html)** ·
 **[Install video](https://youtu.be/isQyiBBmBL0)** ·
 **[Report a bug](https://github.com/SpeeNotPee/Pigment/issues/new/choose)**
 
-A Roblox launcher and manager for Linux, a Bloxstrap front end for
-[Sober](https://sober.vinegarhq.org/), the runtime that actually runs Roblox on
-Linux.
+<img src=".github/demo.gif" alt="Pigment demo: turn on GameMode, paste a FastFlags preset, enable a crosshair mod, switch profiles, then launch Roblox" width="940">
 
-Roblox Player can't run under Wine (Hyperion anti-cheat blocks it), so Sober is the only working method. Sober works well but
+[Sober](https://sober.vinegarhq.org/) is the runtime that actually runs Roblox on
+Linux. Roblox Player can't run under Wine (Hyperion anti-cheat blocks it), so Sober is the only working method. Sober works well but
 its entire configuration is a hand edited JSON file. Pigment gives you a real
 GUI on top of it: settings, profiles, FastFlags, mods, and one-click launching.
 
@@ -46,32 +47,15 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for a per-distribution breakdown
 
 ## Install
 
-Per user (no root):
-
-```sh
-make install PREFIX=$HOME/.local
-```
-
-Make sure `$HOME/.local/bin` is on your `PATH`, then run `pigmentlab`.
-
-System wide:
-
-```sh
-sudo make install PREFIX=/usr
-```
-
 ### Arch - AUR
 
-Install with your AUR helper:
-
 ```sh
-yay -S pigment-launcher        # latest release
-yay -S pigment-launcher-bin    # latest release, prebuilt (nothing to compile)
-yay -S pigment-launcher-git    # builds the latest git main
+yay -S pigment-launcher
 ```
 
-`pigment-launcher-bin` installs the binary GitHub Actions builds from the
-release tag, so it needs no Rust toolchain.
+Don't want to compile it? `pigment-launcher-bin` is the same release, already
+built by GitHub Actions from the release tag, so it needs no Rust toolchain.
+`pigment-launcher-git` builds the latest `main`.
 
 Works on Arch and its derivatives (CachyOS, EndeavourOS, Manjaro). See
 [COMPATIBILITY.md](COMPATIBILITY.md) for per-distro notes.
@@ -90,17 +74,18 @@ makepkg -si
 
 ### Debian, Ubuntu, Mint, Pop!_OS
 
-There is no `.deb`, but there's a script that does the whole source build:
+There is no `.deb`, but one command does the whole source build and installs it
+for your user, into `~/.local`. Run it again to update:
 
 ```sh
-./packaging/install-debian.sh                 # per-user, into ~/.local
-./packaging/install-debian.sh --prefix /usr   # system-wide
+wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz && ./Pigment-main/packaging/install-debian.sh
 ```
 
 It installs the apt build dependencies, **checks the GTK/libadwaita floors before
 building** (so an unsupported release fails in seconds instead of minutes into
-`cargo`), sets up rustup, then installs Pigment and optionally Sober. `--help`
-lists the flags.
+`cargo`), sets up rustup, then installs Pigment and optionally Sober. Add
+`--prefix /usr` to install system-wide, or `--yes` to say yes to every question,
+which also installs Sober. `--help` lists the flags.
 
 Needs **Debian 13 (Trixie)**, **Ubuntu 24.04**, or newer — verified working on
 Debian 13 and Ubuntu 26.04. Debian 13 and Ubuntu 24.04 need the rustup step
@@ -109,8 +94,15 @@ enough. See [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ### Other distributions
 
-No Flatpak, no `.deb`. Build from source with `make install` above; you need
-GTK 4.12+, libadwaita 1.4+, and Rust 1.92+ on the host.
+No Flatpak, no `.deb`. With GTK 4.12+, libadwaita 1.4+ and Rust 1.92+ on the
+host, this builds Pigment and installs it for your user, no root needed:
+
+```sh
+wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz && make -C Pigment-main install PREFIX=$HOME/.local
+```
+
+Make sure `$HOME/.local/bin` is on your `PATH`, then run `pigmentlab`. To install
+system-wide, run `sudo make install PREFIX=/usr` inside `Pigment-main`.
 
 ## Layout
 
@@ -119,6 +111,9 @@ GTK 4.12+, libadwaita 1.4+, and Rust 1.92+ on the host.
 - `pigment-launch` — the fast `roblox://` protocol handler.
 
 ## Uninstall
+
+On Arch, remove the package. Anywhere else, run this in the source folder
+(`Pigment-main`):
 
 ```sh
 make uninstall PREFIX=$HOME/.local   # match your install PREFIX
@@ -131,6 +126,9 @@ Found a bug or have an idea? Please [open an issue](https://github.com/SpeeNotPe
 There are templates for **bug reports** and **feature requests**. From inside the
 app you can also use **Menu ▸ Report a Bug**, or **Menu ▸ About Pigment ▸ Report
 an Issue**.
+
+Questions go in [Discussions](https://github.com/SpeeNotPee/Pigment/discussions).
+Want to help with the code? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 When reporting a bug, include your Pigment version (Menu ▸ About Pigment), your
 Sober version, and your distro/desktop.

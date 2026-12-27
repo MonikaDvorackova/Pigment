@@ -110,7 +110,7 @@ a { color: inherit; }
   background: var(--sunk); border: 1px solid var(--edge); border-radius: 6px;
   padding: .5rem .65rem; margin-top: 1rem; }
 .run .p { color: var(--violet); font-weight: 700; }
-.run code { color: var(--text); overflow-wrap: anywhere; }
+.run code { color: var(--text); overflow-wrap: anywhere; flex: 1; min-width: 0; }
 .copy { margin-left: auto; font-family: var(--mono); font-size: 11.5px; color: var(--muted);
   background: none; border: 1px solid var(--edge-2); border-radius: 4px;
   padding: .1rem .45rem; cursor: pointer; }
@@ -319,20 +319,15 @@ code.inl { background: var(--sunk); border: 1px solid var(--edge); border-radius
           </div>
           <p class="demo-note">Or <a href="https://youtu.be/isQyiBBmBL0">watch it on YouTube</a>.</p>
           <p><b>Debian 13+, Ubuntu 24.04+, Mint 22+, Pop!_OS</b>: there’s no <code class="inl">.deb</code>, but there’s a script that does the whole source build for you. It installs the apt dependencies, checks your GTK and libadwaita versions <i>before</i> building, and sets up rustup where you need it: Debian 13 and Ubuntu 24.04 package a <code class="inl">rustc</code> older than the 1.92 floor, while Ubuntu 26.04’s is new enough.</p>
-          <div class="run block"><span class="p">$</span><code>git clone https://github.com/SpeeNotPee/Pigment.git
-cd Pigment
-./packaging/install-debian.sh</code><button class="copy" data-copy="git clone https://github.com/SpeeNotPee/Pigment.git
-cd Pigment
-./packaging/install-debian.sh">copy</button></div>
+          <div class="run block"><span class="p">$</span><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp;
+./Pigment-main/packaging/install-debian.sh</code><button class="copy" data-copy="wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; ./Pigment-main/packaging/install-debian.sh">copy</button></div>
+          <p>Run the same command again whenever you want to update.</p>
           <p><b>Ubuntu 22.04, Debian 12, Mint 21 and Pop!_OS 22.04 can’t run Pigment</b>, sadly. Their libadwaita is older than 1.4, and there’s no Pigment Flatpak to bring a newer one along. The script tells you in a few seconds instead of letting a build fail halfway through. Upgrading your distro is the only way around it.</p>
           <p><b>Steam Deck</b>: same source build, but install to <code class="inl">~/.local</code> so an OS update doesn’t wipe it.</p>
           <p><b>Any other distro</b>: build it from source.</p>
-          <div class="run block"><span class="p">$</span><code>git clone https://github.com/SpeeNotPee/Pigment.git
-cd Pigment
-make install PREFIX=$HOME/.local</code><button class="copy" data-copy="git clone https://github.com/SpeeNotPee/Pigment.git
-cd Pigment
-make install PREFIX=$HOME/.local">copy</button></div>
-          <p>Make sure <code class="inl">$HOME/.local/bin</code> is on your <code class="inl">PATH</code>. System-wide: <code class="inl">sudo make install PREFIX=/usr</code>.</p>
+          <div class="run block"><span class="p">$</span><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp;
+make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy" data-copy="wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; make -C Pigment-main install PREFIX=$HOME/.local">copy</button></div>
+          <p>Make sure <code class="inl">$HOME/.local/bin</code> is on your <code class="inl">PATH</code>. System-wide: <code class="inl">sudo make install PREFIX=/usr</code> inside <code class="inl">Pigment-main</code>.</p>
         </div>
       </div>
     </section>

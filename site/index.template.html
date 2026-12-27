@@ -319,16 +319,17 @@ h1 .hl { color: var(--violet); }
             <h3>debian<span class="stat">debian 13 · ubuntu 24.04+ · mint · pop</span></h3>
             <p class="who">One script does the whole thing: grabs the apt packages, checks your distro
                isn't too old before building anything, sets up rustup if you need it, then installs
-               Pigment and Sober. There's no <code>.deb</code>; it builds from source.</p>
-            <div class="run"><span class="p">$</span><code>./packaging/install-debian.sh</code>
-              <button class="copy" data-copy="./packaging/install-debian.sh">copy</button></div>
+               Pigment and Sober. There's no <code>.deb</code>; it builds from source. Run it again
+               to update.</p>
+            <div class="run"><span class="p">$</span><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; ./Pigment-main/packaging/install-debian.sh</code>
+              <button class="copy" data-copy="wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; ./Pigment-main/packaging/install-debian.sh">copy</button></div>
           </div>
           <div class="path">
             <h3>source<span class="stat">any distro</span></h3>
             <p class="who">Builds the app and the link handler and drops them in
                <code>~/.local</code>, so you don't need root.</p>
-            <div class="run"><span class="p">$</span><code>make install PREFIX=$HOME/.local</code>
-              <button class="copy" data-copy="make install PREFIX=$HOME/.local">copy</button></div>
+            <div class="run"><span class="p">$</span><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; make -C Pigment-main install PREFIX=$HOME/.local</code>
+              <button class="copy" data-copy="wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; make -C Pigment-main install PREFIX=$HOME/.local">copy</button></div>
           </div>
         </div>
       </div>
