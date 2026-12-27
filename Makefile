@@ -4,7 +4,7 @@
 #   make build                 # compile release binaries
 #   make install               # install into PREFIX (default /usr/local)
 #   make install PREFIX=$HOME/.local   # per-user install, no root needed
-#   sudo make install PREFIX=/usr      # system-wide
+#   make build && sudo make install PREFIX=/usr CARGO=true   # system-wide, CARGO=true so root doesnt compile it again
 #   make uninstall             # remove installed files
 #
 # DESTDIR is honored for packaging (e.g. PKGBUILD sets DESTDIR="$pkgdir").

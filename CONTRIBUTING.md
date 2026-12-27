@@ -41,8 +41,11 @@ The [README](README.md#layout) lists the three crates. New logic goes in
 - **Preset mods:** art you made yourself can ship inside the app, in
   `crates/pigment-core/presets/`. Anything else goes in `catalog/presets.json` as
   an `https` link with its SHA-256. Never commit someone else's assets.
-- **Website:** edit `site/*.template.html`, run `python3 site/build.py`, and commit
-  the rebuilt `docs/` with it. Don't edit `docs/` by hand.
+- **Website:** edit the files in `site/`, run `python3 site/build.py`, and commit
+  the rebuilt `docs/` with it. Don't edit `docs/` by hand. Write it like you'd
+  explain it to a friend. The pages load nothing from other hosts, except YouTube
+  after someone presses play, and they still have to work without JavaScript. Keep
+  the section ids, because old links point at them.
 
 ## Before you open a pull request
 

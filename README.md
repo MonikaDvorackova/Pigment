@@ -10,8 +10,9 @@ A Bloxstrap-style Roblox launcher for Linux: settings, profiles, FastFlags and m
 <img src=".github/demo.gif" alt="Pigment demo: turn on GameMode, paste a FastFlags preset, enable a crosshair mod, switch profiles, then launch Roblox" width="940">
 
 [Sober](https://sober.vinegarhq.org/) is the runtime that actually runs Roblox on
-Linux. Roblox Player can't run under Wine (Hyperion anti-cheat blocks it), so Sober is the only working method. Sober works well but
-its entire configuration is a hand edited JSON file. Pigment gives you a real
+Linux. Roblox Player can't run under Wine (Hyperion anti-cheat blocks it), so Sober is the only working method. Sober works well, and it
+has a small settings window for the basics, but FastFlags, mods and switching
+between setups mean editing JSON and copying files by hand. Pigment gives you a real
 GUI on top of it: settings, profiles, FastFlags, mods, and one-click launching.
 
 Pigment does **not** reimplement the runtime. It drives Sober as it is: reading and
@@ -95,8 +96,9 @@ enough. See [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ### Other distributions
 
-No Flatpak, no `.deb`. With GTK 4.12+, libadwaita 1.4+ and Rust 1.92+ on the
-host, this builds Pigment and installs it for your user, no root needed:
+No Flatpak, no `.deb`. With a C compiler, `make`, Rust 1.92+, and GTK 4.12+ and
+libadwaita 1.4+ with their development files, this builds Pigment and installs it
+for your user, no root needed:
 
 ```sh
 wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &&
@@ -104,7 +106,8 @@ wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz |
 ```
 
 Make sure `$HOME/.local/bin` is on your `PATH`, then run `pigmentlab`. To install
-system-wide, run `sudo make install PREFIX=/usr` inside `Pigment-main`.
+system-wide, run `make build && sudo make install PREFIX=/usr CARGO=true` inside
+`Pigment-main`. `CARGO=true` stops it from compiling again as root.
 
 ## Layout
 

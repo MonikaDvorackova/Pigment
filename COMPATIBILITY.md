@@ -29,7 +29,7 @@ The AUR packages (`pigment-launcher`, `pigment-launcher-bin`,
 | **CachyOS** | ✅ Works | Ships the Arch libraries; AUR support is built into Pamac. |
 | **EndeavourOS** | ✅ Works | Uses the Arch repositories; install an AUR helper (e.g. `yay`) as usual. |
 | **Manjaro** | ✅ Works | AUR is opt-in in Pamac. **Run a full update first** (`sudo pacman -Syu`) — a stale snapshot can carry a libadwaita below the 1.4 floor and fail the build. |
-| **SteamOS / Steam Deck** | ⚠️ Not via AUR | The read-only, A/B system image disables `pacman` and wipes system-level installs on OS updates. A per-user build (`make install PREFIX=$HOME/.local`) survives updates, but you must supply the Rust toolchain yourself via [rustup](https://rustup.rs/). |
+| **SteamOS / Steam Deck** | ❌ Doesn't build out of the box | The read-only, A/B system image disables `pacman` and wipes system-level installs on OS updates. It also ships without the header files a build needs ([SteamOS#769](https://github.com/ValveSoftware/SteamOS/issues/769)), so a per-user build fails too, unless you unlock the system and reinstall those packages. |
 
 ## Debian-based
 

@@ -1,370 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>Pigment · Roblox on Linux, minus the JSON</title>
-<meta name="description" content="Pigment is basically Bloxstrap for Linux. It sits on top of Sober and gives you a proper app for settings, profiles, FastFlags and mods, so you can stop hand-editing JSON.">
+<meta name="description" content="Basically Bloxstrap for Linux. Pigment is an app for Sober where you change settings, paste FastFlags, turn on mods and switch profiles without editing JSON by hand.">
 <link rel="canonical" href="https://pigmentlab.net/">
-
+<meta property="og:title" content="Pigment">
+<meta property="og:description" content="Roblox on Linux, minus the JSON. Basically Bloxstrap for Linux.">
+<meta property="og:url" content="https://pigmentlab.net/">
+__HEAD__
 <style>
-__THEME__
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: clamp(32px, 4.4vw, 72px);
+  align-items: center; min-height: min(100svh - 40px, 900px); padding-block: 112px 56px; }
+.name { display: flex; align-items: center; gap: clamp(14px, 1.7vw, 24px); }
+.name img { width: clamp(58px, 6.9vw, 98px); height: auto; }
+h1 { font-size: clamp(3.1rem, 6.6vw, 5.75rem); line-height: 1; }
+.lead { margin-top: 28px; font: 700 clamp(1.1rem, 1.85vw, 1.55rem)/1.35 var(--mono); letter-spacing: -.035em; }
+.lead span { color: var(--paint); }
+.sub { max-width: 33em; margin-top: 12px; color: var(--soft); font-size: 1.1875rem; }
+.go { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 30px; }
+.ver { margin-top: 16px; color: var(--dim); }
+.paints { display: flex; align-items: center; margin-top: 14px; color: var(--dim); }
+.paints span { margin-right: 8px; }
+.paints button { width: 38px; height: 36px; padding: 11px 5px; border: 0; background: none; cursor: pointer; }
+.paints button::before { content: ""; display: block; height: 14px; border-radius: 3px; background: var(--pd); }
+[data-theme="light"] .paints button::before { background: var(--pl); }
+.paints button:hover::before { transform: scaleY(1.35); }
+.paints [aria-pressed="true"]::before { outline: 2px solid var(--text); outline-offset: 2px; }
+.app { min-width: 0; margin: 0; }
+.app video { display: block; width: 100%; height: auto; border: 1px solid var(--line-2); border-radius: 14px;
+  background: #222226; box-shadow: 0 50px 80px -48px var(--shade); }
+.app figcaption { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; color: var(--dim); font-size: .9375rem; }
+.app button { display: flex; align-items: center; gap: .45rem; min-height: 36px; padding: 0 10px; margin-right: -10px; border: 0; border-radius: 8px;
+  background: none; color: var(--soft); cursor: pointer; }
+.app button:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.app .i { width: 1rem; height: 1rem; }
+.app .off .i-pause, .app button:not(.off) .i-play { display: none; }
 
-/* ---- Landing page ------------------------------------------------------ */
-.desk { width: min(100% - 28px, 1180px); margin-inline: auto; padding: 68px 0 28px; }
-.wide { margin-top: var(--gap); }
-.grid { display: grid; grid-template-columns: 1.85fr 1fr; gap: var(--gap); align-items: start; }
-.col { display: grid; gap: var(--gap); min-width: 0; }
-@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-/* ---- neofetch-style identity ------------------------------------------- */
-.fetch { display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; align-items: start; }
-.fetch > img { width: 112px; height: 112px; border-radius: 8px; display: block; }
-h1 { font-size: clamp(1.35rem, 2.9vw, 2.05rem); line-height: 1.15; margin: 0;
-  letter-spacing: -.03em; font-weight: 700; text-wrap: balance; }
-h1 .hl { color: var(--violet); }
-.tagline { color: var(--muted); margin: .35rem 0 0; }
-.tagline b { color: var(--magenta); font-weight: 700; }
-.rule { height: 1px; background: var(--edge); margin: .9rem 0; }
-.kv { display: grid; grid-template-columns: 7.5rem 1fr; gap: .1rem .8rem; margin: 0; }
-.kv dt { color: var(--violet); font-weight: 700; }
-.kv dd { margin: 0; color: var(--muted); }
-.kv dd b { color: var(--text); font-weight: 400; }
-.swatch { display: flex; gap: 4px; margin-top: 1rem; }
-.swatch i { width: 26px; height: 12px; border-radius: 2px; display: block; }
-@media (max-width: 620px) {
-  .fetch { grid-template-columns: 1fr; }
-  .fetch > img { width: 76px; height: 76px; }
-  .kv { grid-template-columns: 1fr; gap: 0 0; }
-  .kv dd { margin-bottom: .5rem; }
+/* the margin makes jumps land on the heading, not on the padding above it */
+.band { --air: clamp(72px, 8.4vw, 116px); border-top: 1px solid var(--line); padding-block: var(--air); scroll-margin-top: calc(16px - var(--air)); }
+.intro { max-width: 38em; margin-top: 14px; color: var(--soft); font-size: 1.1875rem; }
+
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 38px; }
+.picks button { position: relative; padding: 22px 16px 28px; border: 0; background: none; color: var(--dim); cursor: pointer; }
+.picks button + button { border-left: 1px solid var(--line); }
+.picks .i { width: 36px; height: 36px; margin: 0 auto 14px; }
+.picks b { display: block; margin-bottom: 4px; font: 700 1.5rem/1.25 var(--mono); letter-spacing: -.04em; color: var(--soft); }
+.picks button:hover b, .picks [aria-selected="true"] b { color: var(--text); }
+.picks [aria-selected="true"] { color: var(--soft); }
+.picks [aria-selected="true"] .i { color: var(--paint); }
+.picks [aria-selected="true"]::after { content: ""; position: absolute; inset: auto 24% 0; height: 3px; border-radius: 3px; background: var(--paint); }
+.shell { margin-top: 26px; }
+.shell .win + .win { margin-top: 20px; }
+.js .shell .win + .win { margin-top: 0; }
+.shell .in { padding: 16px 18px 20px; }
+.shell .hash:not(:first-child) { margin-top: 16px; }
+.shell .run { margin-top: 6px; }
+@media (min-width: 370px) { .shell .run span { white-space: nowrap; } }
+.typed code { animation: type .5s steps(30); }
+@keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.after { margin-top: 22px; color: var(--soft); }
+
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 38px; }
+.card { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.card img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--line); background: #222226; }
+.card div { padding: 20px 22px 24px; }
+.card h3 { font-size: 1.3125rem; }
+.card h3 span { color: var(--paint); }
+.card p { margin-top: 8px; color: var(--soft); }
+
+.peek { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); grid-template-areas: "say file" "flip file";
+  gap: 30px clamp(32px, 5vw, 80px); }
+.peek .say { grid-area: say; }
+.peek .say p + p { margin-top: 12px; }
+.peek .win { grid-area: file; align-self: center; }
+.flips { grid-area: flip; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.flips label { display: flex; align-items: center; gap: 16px; padding: 11px 16px; cursor: pointer; }
+.flips label + label { border-top: 1px solid var(--line); }
+.flips label > span { flex: 1; line-height: 1.4; }
+.flips small { display: block; color: var(--dim); font-size: .9375rem; }
+.flips input { appearance: none; position: relative; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 28px; cursor: pointer;
+  background: color-mix(in srgb, var(--text) 24%, transparent); transition: background-color .16s; }
+.flips input::before { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .4); transition: transform .16s; }
+.flips input:checked { background: var(--paint); }
+.flips input:checked::before { transform: translateX(20px); }
+.flips select { height: 38px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+.file { padding: 14px 18px 20px; font-size: .875rem; }
+.file p { padding-inline: 6px; margin-inline: -6px; border-radius: 4px; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.file .you { color: var(--paint); font-weight: 700; }
+.file .at { color: var(--paint-2); font-weight: 700; }
+.file b { color: var(--paint); }
+.file .wrote { animation: wrote 1.6s ease-out; }
+@keyframes wrote { from { background: color-mix(in srgb, var(--paint) 45%, transparent); } }
+
+.clips { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(24px, 3vw, 40px); margin-top: 38px; }
+.stuck { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 60px; }
+.stuck .btn { min-height: 52px; }
+
+/* high contrast mode paints over backgrounds, n these are nothing but background */
+@media (forced-colors: active) {
+  .flips input { appearance: auto; }
+  .flips input::before { display: none; }
+  .paints button::before { forced-color-adjust: none; }
+  .picks [aria-selected="true"]::after { background: Highlight; }
 }
 
-/* ---- Numbered facts ---------------------------------------------------- */
-.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: .95rem; }
-.facts li { display: grid; grid-template-columns: 2.2rem 1fr; gap: .6rem; }
-.facts .n { color: var(--violet); font-weight: 700; font-variant-numeric: tabular-nums; }
-.facts h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--text); }
-.facts p { margin: 0; color: var(--muted); }
-
-/* ---- Nested entries (features) ----------------------------------------- */
-.entry { border: 1px solid var(--edge); border-radius: 8px; padding: .8rem .85rem;
-  background: rgb(255 255 255 / .015); }
-/* Two-up on wide screens: six stacked entries made the left column run ~700px
-   past the right one and left a dead gap. */
-.entries { display: grid; gap: .6rem; grid-template-columns: 1fr 1fr; }
-@media (max-width: 760px) { .entries { grid-template-columns: 1fr; } }
-.entry h3 { margin: 0 0 .25rem; font-size: 14px; font-weight: 700; }
-.entry h3 .path { color: var(--violet); }
-.entry p { margin: 0; color: var(--muted); }
-.chips { display: flex; gap: .35rem; flex-wrap: wrap; margin-top: .6rem; }
-.chip { font-size: 11.5px; color: var(--dim); border: 1px solid var(--edge-2);
-  border-radius: 999px; padding: .05rem .5rem; }
-
-/* ---- Videos (the facade itself lives in theme.css) ---------------------- */
-.demos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); align-items: start; }
-@media (max-width: 760px) { .demos { grid-template-columns: 1fr; } }
-.clip { margin: 0; min-width: 0; scroll-margin-top: 54px; }
-.clip .fn { margin: 0 0 .5rem; font-weight: 700; color: var(--text); }
-.clip .fn .path { color: var(--violet); }
-
-/* ---- Install paths ----------------------------------------------------- */
-.paths { display: grid; gap: .85rem; }
-.path h3 { margin: 0 0 .1rem; font-size: 14px; font-weight: 700; }
-.path .who { margin: 0; color: var(--muted); }
-.path .run { margin-top: .5rem; }
-.stat { font-size: 11.5px; border: 1px solid var(--edge-2); border-radius: 999px;
-  padding: .05rem .5rem; color: var(--dim); margin-left: .4rem; }
-.path .who a { color: var(--blue); text-decoration: none; }
-.path .who a:hover { text-decoration: underline; }
-
+@media (max-width: 1040px) { .cards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 960px) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-block: 128px 64px; gap: 48px; }
+  .peek { grid-template-columns: minmax(0, 1fr); grid-template-areas: "say" "file" "flip"; }
+}
+@media (max-width: 700px) {
+  .picks { grid-template-columns: 1fr; }
+  .picks button { display: grid; grid-template-columns: 36px 1fr; column-gap: 16px; align-items: center; padding: 14px 12px; text-align: left; }
+  .picks button + button { border-left: 0; border-top: 1px solid var(--line); }
+  .picks .i { grid-row: span 2; width: 30px; height: 30px; margin: 0 auto; }
+  .picks b { margin: 0; font-size: 1.1875rem; }
+  .picks [aria-selected="true"] { background: color-mix(in srgb, var(--paint) 13%, transparent); border-radius: 10px; }
+  .picks [aria-selected="true"]::after { display: none; }
+  .cards, .clips { grid-template-columns: 1fr; }
+  .shell .in { padding: 14px 12px 14px; font-size: .875rem; }
+  .shell .run { font-size: .875rem; }
+}
+@media (max-width: 440px) {
+  .paints span { margin-right: 4px; white-space: nowrap; }
+  .paints button { width: 34px; }
+  .go { grid-template-columns: 1fr; }
+  .file { padding-inline: 12px; font-size: clamp(.66rem, 3.05vw, .75rem); letter-spacing: -.025em; }
+}
 </style>
-
+</head>
+<body>
+__ICONS__
+<canvas id="dust" aria-hidden="true"></canvas>
 <a class="skip" href="#about">Skip to content</a>
 
-<div class="wm">
-  <span class="tag">▸ pigment</span>
-  <span class="ws">~/pigmentlab &nbsp;·&nbsp; <b>v0.2.4</b></span>
+<header class="bar">
+  <a class="brand" href="#about"><img src="assets/logo.webp" width="30" height="30" alt="">pigment</a>
   <nav aria-label="Main">
-    <a href="#why">why</a>
+    <a href="#install" class="keep">install</a>
     <a href="#features">features</a>
-    <a href="#demo">demo</a>
-    <a href="guide.html">docs</a>
-    <a href="https://github.com/SpeeNotPee/Pigment" class="keep">github</a>
+    <a href="#demo">videos</a>
+    <a href="guide.html" class="keep">docs</a>
   </nav>
-  <a class="go" href="#install">install</a>
-</div>
+  <a href="https://github.com/SpeeNotPee/Pigment" aria-label="Pigment on GitHub"><svg class="i"><use href="#i-github"/></svg></a>
+  <button id="flip" class="js-only" type="button"><svg class="i to-light"><use href="#i-sun"/></svg><svg class="i to-dark"><use href="#i-moon"/></svg></button>
+</header>
 
-<main class="desk">
-<div class="grid">
-
-  <!-- Left column -->
-  <div class="col">
-
-    <section class="win" id="about">
-      <header><span class="dots"><i></i><i></i><i></i></span><span class="wt">pigment — zsh</span></header>
-      <div class="body">
-        <p class="cmd"><span class="u">you</span><span class="at">@pigmentlab</span><span class="d">:~$</span> ./pigmentlab --about</p>
-        <div class="fetch">
-          <img src="__ICON__" alt="">
-          <div>
-            <h1>Roblox on Linux, <span class="hl">minus the JSON.</span></h1>
-            <p class="tagline">Think <b>Bloxstrap</b>, but for Sober.</p>
-            <div class="rule"></div>
-            <dl class="kv">
-              <dt>Runtime</dt><dd><b>Sober</b>, which runs Roblox's Android client on your desktop</dd>
-              <dt>Manages</dt><dd>settings · profiles · FastFlags · mods · activity</dd>
-              <dt>Built with</dt><dd>Rust · GTK4 · libadwaita</dd>
-              <dt>Version</dt><dd><b>0.2.4</b> · free and MIT licensed</dd>
-              <dt>Needs</dt><dd>GTK <b>4.12+</b> · libadwaita <b>1.4+</b> · Rust <b>1.92+</b></dd>
-            </dl>
-            <div class="swatch" aria-hidden="true">
-              <i style="background:#7c3aed"></i><i style="background:#a884f7"></i>
-              <i style="background:#c026a6"></i><i style="background:#e072bd"></i>
-              <i style="background:#4ade80"></i><i style="background:#f2b46a"></i>
-              <i style="background:#6cb6ff"></i><i style="background:#9d95b4"></i>
-            </div>
-            <div class="run">
-              <span class="p">$</span><code>yay -S pigment-launcher</code>
-              <button class="copy" data-copy="yay -S pigment-launcher">copy</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="win" id="why">
-      <header><span class="dots"><i></i><i></i><i></i></span><span class="wt">why — zsh</span></header>
-      <div class="body">
-        <p class="cmd"><span class="u">you</span><span class="at">@pigmentlab</span><span class="d">:~$</span> cat ./why-sober.md</p>
-        <p class="hash"># how we ended up here, in three steps</p>
-        <ol class="facts">
-          <li><span class="n">01</span>
-            <div><h3>Wine is out</h3>
-              <p>Roblox's anti-cheat (Hyperion) blocks the Windows client under Wine now,
-                 so the old way of playing on Linux is gone.</p></div></li>
-          <li><span class="n">02</span>
-            <div><h3>Sober is in</h3>
-              <p>VinegarHQ's Sober runs the Android version of Roblox right on your desktop.
-                 It's the one option that still works, and it works pretty well.</p></div></li>
-          <li><span class="n">03</span>
-            <div><h3>But Sober is all JSON</h3>
-              <p>There's no settings window. Every option is a key in a JSON file, and FastFlags,
-                 mods and profiles are all on you and a text editor. Pigment is the app that fixes that.</p></div></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="win" id="features">
-      <header><span class="dots"><i></i><i></i><i></i></span><span class="wt">features — zsh</span></header>
-      <div class="body">
-        <p class="cmd"><span class="u">you</span><span class="at">@pigmentlab</span><span class="d">:~$</span> ls ~/pigment/features</p>
-        <p class="hash"># 6 things, aka everything Sober makes you do in JSON</p>
-        <div class="entries">
-          <div class="entry">
-            <h3><span class="path">./</span>fastflags</h3>
-            <p>Same JSON format as Bloxstrap, so the flag lists people share online paste
-               right in. Broken JSON gets caught before Sober ever sees it.</p>
-            <div class="chips"><span class="chip">validated</span><span class="chip">bloxstrap-compatible</span></div>
-          </div>
-          <div class="entry">
-            <h3><span class="path">./</span>settings</h3>
-            <p>A proper switch or dropdown for every key in Sober's config, instead of a
-               text box and a prayer.</p>
-            <div class="chips"><span class="chip">every key</span></div>
-          </div>
-          <div class="entry">
-            <h3><span class="path">./</span>profiles</h3>
-            <p>Keep a main, an alt and a testing setup and flip between them. Whichever one's active gets applied when you launch.</p>
-            <div class="chips"><span class="chip">auto-apply</span></div>
-          </div>
-          <div class="entry">
-            <h3><span class="path">./</span>mods</h3>
-            <p>Swap game files through Sober's built-in asset overlay. Pigment checks every
-               file against what Roblox actually ships, so a typo can't quietly do nothing.</p>
-            <div class="chips"><span class="chip">apk-validated</span></div>
-          </div>
-          <div class="entry">
-            <h3><span class="path">./</span>launcher</h3>
-            <p>If you want, Pigment can take over <code>roblox://</code> links, so hitting Play
-               on the website loads your profile first. You can hand them back any time.</p>
-            <div class="chips"><span class="chip">opt-in</span><span class="chip">reversible</span></div>
-          </div>
-          <div class="entry">
-            <h3><span class="path">./</span>activity</h3>
-            <p>See what you've been playing, pulled from Sober's logs. Discord Rich Presence
-               is in there too, if you're into that.</p>
-            <div class="chips"><span class="chip">discord-rpc</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
+<main>
+<section class="hero wrap" id="about">
+  <div>
+    <div class="name"><img src="assets/logo.webp" width="98" height="98" alt=""><h1>Pigment</h1></div>
+    <p class="lead">Roblox on Linux, <span>minus the JSON.</span></p>
+    <p class="sub">Basically Bloxstrap for Linux. <a href="https://sober.vinegarhq.org/">Sober</a> runs Roblox, and Pigment is the app
+      where you change its settings, paste FastFlags, turn on mods and switch profiles.</p>
+    <div class="go">
+      <a class="btn main" href="#install">Install <svg class="i" aria-hidden="true"><use href="#i-down"/></svg></a>
+      <a class="btn" href="https://github.com/SpeeNotPee/Pigment">Star on GitHub <svg class="i" aria-hidden="true"><use href="#i-github"/></svg></a>
+    </div>
+    <p class="ver">v__VERSION__, free and open source. <a href="https://github.com/SpeeNotPee/Pigment/releases">What's new?</a></p>
+    <div class="paints js-only" role="group" aria-label="Site colour">
+      <span>Not into violet?</span>
+      <button type="button" data-paint="violet" aria-label="Violet"></button>
+      <button type="button" data-paint="pink" aria-label="Pink"></button>
+      <button type="button" data-paint="green" aria-label="Green"></button>
+      <button type="button" data-paint="amber" aria-label="Amber"></button>
+      <button type="button" data-paint="blue" aria-label="Blue"></button>
+    </div>
   </div>
+  <figure class="app">
+    <video src="assets/app.webm" poster="assets/app.webp" width="930" height="650" controls muted loop playsinline preload="metadata"
+           aria-label="Screen recording: turning on GameMode, pasting FastFlags, installing a crosshair, switching to another profile and launching Roblox"></video>
+    <figcaption>The real app, with sample profiles.
+      <button class="off js-only" type="button"><svg class="i i-play" aria-hidden="true"><use href="#i-play"/></svg><svg class="i i-pause" aria-hidden="true"><use href="#i-pause"/></svg><span>Play</span></button>
+    </figcaption>
+  </figure>
+</section>
 
-  <!-- Right column -->
-  <div class="col">
-
-    <section class="win">
-      <header><span class="dots"><i></i><i></i><i></i></span><span class="wt">status — zsh</span></header>
-      <div class="body">
-        <p class="cmd"><span class="u">you</span><span class="at">@pigmentlab</span><span class="d">:~$</span> pigmentlab --status</p>
-        <div class="rows">
-          <p class="row"><span class="l">Sober runtime</span><span class="m">1.8.0 · 12-16</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">Roblox client</span><span class="m">2.750.2046</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">Configuration</span><span class="m">present</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">Handler</span><span class="m">pigment</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">Profile</span><span class="m">main</span><span class="ok">✓</span></p>
-        </div>
-        <p class="note"># what you'll see on Pigment's Home page. Sober<br>
-          # stays on 1.8.0 for ages, so it checks the build date too</p>
-      </div>
-    </section>
-
-    <section class="win">
-      <header><span class="dots"><i></i><i></i><i></i></span><span class="wt">distros — zsh</span></header>
-      <div class="body">
-        <p class="cmd"><span class="u">you</span><span class="at">@pigmentlab</span><span class="d">:~$</span> pigment --check-distro</p>
-        <div class="rows">
-          <p class="row"><span class="l">Arch · CachyOS</span><span class="m">aur</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">EndeavourOS</span><span class="m">aur</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">Manjaro</span><span class="m">aur</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">Debian 13</span><span class="m">script</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">Ubuntu 24.04 · 26.04</span><span class="m">script</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">Mint 22 · Pop</span><span class="m">script</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">Steam Deck</span><span class="m">source</span><span class="ok">✓</span></p>
-          <p class="row"><span class="l">Ubuntu 22.04</span><span class="m">—</span><span class="no">✗</span></p>
-          <p class="row"><span class="l">Debian 12</span><span class="m">—</span><span class="no">✗</span></p>
-        </div>
-        <p class="note"># ✗ means libadwaita older than 1.4. too old, sorry</p>
-      </div>
-    </section>
-
-    <section class="win">
-      <header><span class="dots"><i></i><i></i><i></i></span><span class="wt">links — zsh</span></header>
-      <div class="body">
-        <p class="cmd"><span class="u">you</span><span class="at">@pigmentlab</span><span class="d">:~$</span> cat links.txt</p>
-        <div class="links">
-          <a href="https://github.com/SpeeNotPee/Pigment"><span class="l">GitHub</span><span class="v">@SpeeNotPee/Pigment</span></a>
-          <a href="https://aur.archlinux.org/packages/pigment-launcher"><span class="l">AUR</span><span class="v">pigment-launcher</span></a>
-          <a href="guide.html"><span class="l">Docs</span><span class="v">the full guide</span></a>
-          <a href="https://github.com/SpeeNotPee/Pigment/releases"><span class="l">Releases</span><span class="v">v0.2.4</span></a>
+<section class="band" id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p class="intro">Pick your distro, copy the command, paste it in a terminal.</p>
+    <div class="picks js-only" role="tablist" aria-label="Your distro">
+      <button type="button" role="tab" id="pick-arch" aria-controls="on-arch"><svg class="i" aria-hidden="true"><use href="#i-arch"/></svg><b>Arch</b> CachyOS, EndeavourOS and Manjaro too</button>
+      <button type="button" role="tab" id="pick-debian" aria-controls="on-debian"><svg class="i" aria-hidden="true"><use href="#i-debian"/></svg><b>Debian, Ubuntu</b> Mint and Pop!_OS too</button>
+      <button type="button" role="tab" id="pick-other" aria-controls="on-other"><svg class="i" aria-hidden="true"><use href="#i-tux"/></svg><b>Anything else</b> Fedora, or whatever you run</button>
+    </div>
+    <div class="shell">
+      <div class="win" id="on-arch" role="tabpanel" aria-labelledby="pick-arch">
+        <header>arch — zsh</header>
+        <div class="in">
+          <p class="hash"># Sober first. skip this if you already have it</p>
+          <div class="run"><code>flatpak install flathub org.vinegarhq.Sober</code><button class="copy js-only" type="button">copy</button></div>
+          <p class="hash"># then Pigment. this one compiles on your PC</p>
+          <div class="run"><code>yay -S pigment-launcher</code><button class="copy js-only" type="button">copy</button></div>
+          <p class="hash"># or get the same thing already compiled</p>
+          <div class="run"><code>yay -S <span>pigment-launcher-bin</span></code><button class="copy js-only" type="button">copy</button></div>
+          <p class="hash"># rather watch someone do it? <a href="#tutorial">here's the whole install</a></p>
         </div>
       </div>
-    </section>
-
-    <section class="win">
-      <header><span class="dots"><i></i><i></i><i></i></span><span class="wt">sober — zsh</span></header>
-      <div class="body">
-        <p class="cmd"><span class="u">you</span><span class="at">@pigmentlab</span><span class="d">:~$</span> flatpak info org.vinegarhq.Sober</p>
-        <p class="note" style="margin-top:0">
-          Pigment sits on top of Sober and uses the same config file Sober already
-          reads. If you ever stop using Pigment, Sober keeps working like nothing
-          happened.
-        </p>
+      <div class="win" id="on-debian" role="tabpanel" aria-labelledby="pick-debian">
+        <header>debian, ubuntu, mint, pop — bash</header>
+        <div class="in">
+          <p class="hash"># Ubuntu 24.04, Debian 13, Mint 22, Pop!_OS 24.04 or newer. older ones can't run Pigment, sorry</p>
+          <p class="hash"># there's no .deb, so this builds the newest code for you. it asks before it installs Rust, Flatpak or Sober</p>
+          <div class="run"><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp;
+./Pigment-main/packaging/install-debian.sh</code><button class="copy js-only" type="button">copy</button></div>
+          <p class="hash"># run it again when you want to update</p>
+        </div>
       </div>
-    </section>
+      <div class="win" id="on-other" role="tabpanel" aria-labelledby="pick-other">
+        <header>anything else — bash</header>
+        <div class="in">
+          <p class="hash"># Sober first. skip this if you already have it</p>
+          <div class="run"><code>flatpak install flathub org.vinegarhq.Sober</code><button class="copy js-only" type="button">copy</button></div>
+          <p class="hash"># then Pigment, built from the newest code. you need Rust 1.92, GTK 4.12 and libadwaita 1.4 or newer, with their development files</p>
+          <div class="run"><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp;
+make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-only" type="button">copy</button></div>
+          <p class="hash"># it goes into ~/.local, so you don't need root</p>
+        </div>
+      </div>
+    </div>
+    <p class="after">Something missing? Package names and the longer version are <a href="guide.html#installation">in the docs</a>.</p>
   </div>
-</div>
+</section>
 
-<div class="wide">
-    <section class="win" id="demo">
-      <header><span class="dots"><i></i><i></i><i></i></span><span class="wt">demo — mpv</span></header>
-      <div class="body">
-        <p class="cmd"><span class="u">you</span><span class="at">@pigmentlab</span><span class="d">:~$</span> mpv ./pigment-showcase.mkv ./install-arch.mkv</p>
-        <p class="hash"># a quick tour of the app, and the whole arch install start to finish</p>
-        <div class="demos">
-          <figure class="clip" id="showcase">
-            <figcaption class="fn"><span class="path">./</span>pigment-showcase.mkv</figcaption>
-            <div class="demo">
-              <button class="facade" type="button" data-yt="f0jYXzVATeI"
-                      data-title="Bloxstrap for Linux | Pigment Showcase"
-                      aria-label="Play the Pigment showcase video (loads YouTube)">
-                <span class="tri" aria-hidden="true"></span>
-                <span class="t">Bloxstrap for Linux | Pigment Showcase</span>
-                <span class="s">youtube · nothing loads until you press play</span>
-              </button>
-            </div>
-            <p class="demo-note">Rather watch it on YouTube?
-              <a href="https://youtu.be/f0jYXzVATeI">Here you go</a>.</p>
-          </figure>
-          <figure class="clip" id="tutorial">
-            <figcaption class="fn"><span class="path">./</span>install-arch.mkv</figcaption>
-            <div class="demo">
-              <button class="facade" type="button" data-yt="isQyiBBmBL0"
-                      data-title="Pigment Installation Guide for Arch Based Systems"
-                      aria-label="Play the Arch installation tutorial (loads YouTube)">
-                <span class="tri" aria-hidden="true"></span>
-                <span class="t">Pigment Installation Guide for Arch Based Systems</span>
-                <span class="s">youtube · nothing loads until you press play</span>
-              </button>
-            </div>
-            <p class="demo-note">Rather watch it on YouTube?
-              <a href="https://youtu.be/isQyiBBmBL0">Here you go</a>.</p>
-          </figure>
-        </div>
-      </div>
-    </section>
-</div>
+<section class="band" id="features">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <div class="cards">
+      <article class="card">
+        <img src="assets/page-settings.webp" width="832" height="468" loading="lazy" alt="Settings page: a row of switches, Feral GameMode is on">
+        <div><h3><span>./</span>settings</h3><p>Everything Sober lets you change, as a switch or a dropdown.</p></div>
+      </article>
+      <article class="card">
+        <img src="assets/page-fflags.webp" width="832" height="468" loading="lazy" alt="FastFlags page: a text box with six flags in it">
+        <div><h3><span>./</span>fastflags</h3><p>Same format as Bloxstrap, so you can paste what you already have. If the JSON is broken, Pigment tells you before Sober ever sees it. Roblox only listens to the flags on its own list, though.</p></div>
+      </article>
+      <article class="card">
+        <img src="assets/page-mods.webp" width="832" height="468" loading="lazy" alt="Mods page: a crosshair cursor mod, turned on">
+        <div><h3><span>./</span>mods</h3><p>Swap the cursor, the font or other files that come with Roblox. Pigment checks them against your Roblox version and tells you how many will work.</p></div>
+      </article>
+      <article class="card">
+        <img src="assets/page-profiles.webp" width="832" height="468" loading="lazy" alt="Profiles page: Alt, Main and Testing, Main is active">
+        <div><h3><span>./</span>profiles</h3><p>Settings, flags and mods saved under one name, so you can keep a few setups around. Whichever one is active gets applied when you launch.</p></div>
+      </article>
+      <article class="card">
+        <img src="assets/page-home.webp" width="832" height="468" loading="lazy" alt="Home page: the default launcher switch above the Launch Roblox button">
+        <div><h3><span>./</span>launcher</h3><p>Let Pigment open <code>roblox://</code> links, and hitting Play on the website loads your profile first. You can switch it back whenever.</p></div>
+      </article>
+      <article class="card">
+        <img src="assets/page-activity.webp" width="832" height="468" loading="lazy" alt="Activity page: recent games with Join and Same server buttons">
+        <div><h3><span>./</span>activity</h3><p>What you played, when, and for how long, with a button to get back in. While Pigment is open, it can put your game on Discord too.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
 
-<div class="wide">
-    <section class="win" id="install">
-      <header><span class="dots"><i></i><i></i><i></i></span><span class="wt">install — zsh</span></header>
-      <div class="body">
-        <p class="cmd"><span class="u">you</span><span class="at">@pigmentlab</span><span class="d">:~$</span> pigment --install --help</p>
-        <div class="paths">
-          <div class="path">
-            <h3>arch<span class="stat">arch · cachyos · endeavouros</span></h3>
-            <p class="who">The regular release. Don't feel like compiling?
-               <code>pigment-launcher-bin</code> is the same thing, already built. If you like
-               living on the edge, <code>pigment-launcher-git</code> tracks main instead. First time?
-               <a href="#tutorial">There's a video walkthrough</a>.</p>
-            <div class="run"><span class="p">$</span><code>yay -S pigment-launcher</code>
-              <button class="copy" data-copy="yay -S pigment-launcher">copy</button></div>
-          </div>
-          <div class="path">
-            <h3>debian<span class="stat">debian 13 · ubuntu 24.04+ · mint · pop</span></h3>
-            <p class="who">One script does the whole thing: grabs the apt packages, checks your distro
-               isn't too old before building anything, sets up rustup if you need it, then installs
-               Pigment and Sober. There's no <code>.deb</code>; it builds from source. Run it again
-               to update.</p>
-            <div class="run"><span class="p">$</span><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; ./Pigment-main/packaging/install-debian.sh</code>
-              <button class="copy" data-copy="wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; ./Pigment-main/packaging/install-debian.sh">copy</button></div>
-          </div>
-          <div class="path">
-            <h3>source<span class="stat">any distro</span></h3>
-            <p class="who">Builds the app and the link handler and drops them in
-               <code>~/.local</code>, so you don't need root.</p>
-            <div class="run"><span class="p">$</span><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; make -C Pigment-main install PREFIX=$HOME/.local</code>
-              <button class="copy" data-copy="wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp; make -C Pigment-main install PREFIX=$HOME/.local">copy</button></div>
-          </div>
-        </div>
+<section class="band" id="why">
+  <div class="wrap peek">
+    <div class="say">
+      <h2>This is the file you'd be editing</h2>
+      <p class="intro">Roblox's anti-cheat blocks Wine, so the Windows version is out. Sober runs the Android version instead, and that one works.</p>
+      <p class="intro">Sober has a small settings window for the basics. FastFlags aren't in it, so you end up in here with a text editor. Mods are
+        files you copy by hand, and switching setups means doing it all again.
+        <span class="js-only">Flip something and see what Pigment writes when you hit Apply.</span></p>
+    </div>
+    <div class="win">
+      <header>config.json — zsh</header>
+      <div class="file">
+        <p><span class="you">you</span><span class="at">@pigmentlab</span><span class="hash">:~$</span> cat config.json</p>
+        <p class="hash">// !!! STOP !!!</p>
+        <p class="hash">// This file is not meant to be edited by hand unless you know what you're doing. You are encouraged to use the settings menu instead</p>
+        <p>{</p>
+        <p>    "allow_gamepad_permission": false,</p>
+        <p>    "close_on_leave": <b data-line="close_on_leave">false</b>,</p>
+        <p>    "discord_rpc_enabled": <b data-line="discord_rpc_enabled">false</b>,</p>
+        <p>    "discord_rpc_show_join_button": false,</p>
+        <p>    "enable_gamemode": <b data-line="enable_gamemode">true</b>,</p>
+        <p>    "enable_hidpi": false,</p>
+        <p>    "enable_mobile_home_screen": false,</p>
+        <p>    "fflags": {},</p>
+        <p>    "graphics_optimization_mode": <b data-line="graphics_optimization_mode">"balanced"</b>,</p>
+        <p>    "server_location_indicator_enabled": <b data-line="server_location_indicator_enabled">false</b>,</p>
+        <p>    "touch_mode": "off",</p>
+        <p>    "use_console_experience": false,</p>
+        <p>    "use_libsecret": false,</p>
+        <p>    "use_opengl": false</p>
+        <p>}</p>
       </div>
-    </section>
-</div>
+    </div>
+    <div class="flips js-only">
+      <label><span>Discord Rich Presence<small>Share your current game on Discord</small></span><input type="checkbox" role="switch" data-key="discord_rpc_enabled"></label>
+      <label><span>Feral GameMode<small>Puts your PC in performance mode while you play</small></span><input type="checkbox" role="switch" data-key="enable_gamemode" checked></label>
+      <label><span>Server Location<small>Show the game server's location on join</small></span><input type="checkbox" role="switch" data-key="server_location_indicator_enabled"></label>
+      <label><span>Close on Leave<small>Quit Sober when you leave a game</small></span><input type="checkbox" role="switch" data-key="close_on_leave"></label>
+      <label><span>Graphics Optimization</span><select data-key="graphics_optimization_mode"><option>quality</option><option selected>balanced</option><option>performance</option></select></label>
+      <p class="sr" aria-live="polite" id="wrote"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="demo">
+  <div class="wrap">
+    <h2>Videos</h2>
+    <p class="intro">They're on YouTube. Nothing loads from there until you press play.</p>
+    <div class="clips">
+      <figure class="clip" id="showcase">
+        <div class="box"><a href="https://youtu.be/f0jYXzVATeI" data-yt="f0jYXzVATeI" data-title="Bloxstrap for Linux | Pigment Showcase" aria-label="Play the tour of Pigment (loads YouTube)">
+          <img src="assets/video-tour.webp" width="1120" height="630" loading="lazy" alt=""><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></a></div>
+        <figcaption><b>A look around the app</b><a href="https://youtu.be/f0jYXzVATeI">Watch it on YouTube</a></figcaption>
+      </figure>
+      <figure class="clip" id="tutorial">
+        <div class="box"><a href="https://youtu.be/isQyiBBmBL0" data-yt="isQyiBBmBL0" data-title="Pigment Installation Guide for Arch Based Distro" aria-label="Play the Arch install video (loads YouTube)">
+          <img src="assets/video-arch.webp" width="1120" height="630" loading="lazy" alt=""><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></a></div>
+        <figcaption><b>Installing it on Arch, start to finish</b><a href="https://youtu.be/isQyiBBmBL0">Watch it on YouTube</a></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="help">
+  <div class="wrap stuck">
+    <div>
+      <h2>Stuck, or want to help?</h2>
+      <p class="intro">Ask in <a href="https://github.com/SpeeNotPee/Pigment/discussions">Discussions</a>. If something's broken,
+        <a href="https://github.com/SpeeNotPee/Pigment/issues/new/choose">open an issue</a>. If you write Rust, there are
+        <a href="https://github.com/SpeeNotPee/Pigment/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">a few small bugs</a> to start with.</p>
+    </div>
+    <a class="btn" href="guide.html">Read the docs</a>
+  </div>
+</section>
 </main>
 
-<footer>
-  <span class="cur">▌</span> unofficial · not affiliated with, endorsed by, or sponsored by
-  <a href="https://corp.roblox.com/">Roblox Corporation</a> or
-  <a href="https://vinegarhq.org/">VinegarHQ</a>
-</footer>
-
+__FOOT__
 <script>
-document.querySelectorAll(".copy").forEach(function (b) {
+__SCRIPT__
+
+//paint picker
+all(".paints button", function (b) {
+  function mark() { all(".paints button", function (o) { o.setAttribute("aria-pressed", o.dataset.paint === (root.dataset.paint || "violet")); }); }
+  mark();
   b.addEventListener("click", function () {
-    navigator.clipboard.writeText(b.dataset.copy).then(function () {
-      var old = b.textContent;
-      b.textContent = "copied"; b.dataset.done = "true";
-      setTimeout(function () { b.textContent = old; b.dataset.done = "false"; }, 1400);
-    });
+    var at = b.getBoundingClientRect();
+    root.dataset.paint = b.dataset.paint; keep("pigment-paint", b.dataset.paint); mark();
+    dust.paint(at.left + at.width / 2, at.top + at.height / 2);
   });
 });
 
-// The videos stay local drawings until one's asked for; only then does a
-// YouTube player exist at all.
-document.querySelectorAll(".facade[data-yt]").forEach(function (b) {
-  b.addEventListener("click", function () {
-    var f = document.createElement("iframe");
-    f.src = "https://www.youtube-nocookie.com/embed/" + b.dataset.yt + "?autoplay=1&rel=0";
-    f.title = b.dataset.title;
-    f.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
-    f.referrerPolicy = "strict-origin-when-cross-origin";
-    f.allowFullscreen = true;
-    b.parentNode.replaceChildren(f);
+//the recording. plays on its own unless ur system says less motion, stops while its off screen
+(function () {
+  var v = document.querySelector(".app video"), b = document.querySelector(".app button"), want = !calm;
+  function show() { b.classList.toggle("off", v.paused); b.lastElementChild.textContent = v.paused ? "Play" : "Pause"; }
+  //3 = the browser can't play it at all. the picture stays, the button goes
+  function play() { v.play().catch(function () { if (v.networkState === 3) b.remove(); }); }
+  v.controls = false;
+  v.addEventListener("play", show); v.addEventListener("pause", show);
+  b.addEventListener("click", function () { want = v.paused; if (want) play(); else v.pause(); });
+  new IntersectionObserver(function (e) { if (e.pop().isIntersecting && want) play(); else v.pause(); }).observe(v);
+})();
+
+//distro tabs. guesses yours from the browser when it says
+(function () {
+  var tabs = [].slice.call(document.querySelectorAll("[role=tab]")), ua = navigator.userAgent, stacked = matchMedia("(max-width: 700px)");
+  function turn() { tabs[0].parentNode.setAttribute("aria-orientation", stacked.matches ? "vertical" : "horizontal"); }
+  stacked.addEventListener("change", turn); turn();
+  function pick(t, typed) {
+    tabs.forEach(function (o) {
+      var on = o === t, panel = document.getElementById(o.getAttribute("aria-controls"));
+      o.setAttribute("aria-selected", on); o.tabIndex = on ? 0 : -1;
+      panel.hidden = !on; panel.classList.toggle("typed", on && typed);
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { pick(t, true); });
+    t.addEventListener("keydown", function (e) {
+      var to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+      if (stacked.matches) { to.ArrowDown = i + 1; to.ArrowUp = i - 1; }
+      if (!(e.key in to) || e.altKey || e.ctrlKey || e.metaKey) return;
+      var next = tabs[(to[e.key] + tabs.length) % tabs.length];
+      e.preventDefault(); pick(next, true); next.focus();
+    });
+  });
+  pick(tabs[/Ubuntu|Debian|Mint/i.test(ua) ? 1 : /Fedora|SUSE/i.test(ua) ? 2 : 0], false);
+})();
+
+//flip a switch, the line in config.json changes
+all("[data-key]", function (s) {
+  var b = document.querySelector('[data-line="' + s.dataset.key + '"]'), line = b.parentNode;
+  function write() { b.textContent = s.type === "checkbox" ? s.checked : '"' + s.value + '"'; }
+  //go back to this page n the browser puts the switches how u left them, without telling us
+  addEventListener("pageshow", write);
+  s.addEventListener("change", function () {
+    write();
+    document.getElementById("wrote").textContent = line.textContent.trim().replace(/,$/, "");
+    line.classList.remove("wrote"); void line.offsetWidth; line.classList.add("wrote");
   });
 });
 </script>
+</body>
+</html>

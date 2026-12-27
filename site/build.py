@@ -1,67 +1,62 @@
 #!/usr/bin/env python3
-"""Build the pigmentlab.net pages.
+"""Build pigmentlab.net.
 
-The site is two self-contained HTML files. Everything — fonts, the icon, the
-shared stylesheet — is inlined, because the pages deploy as plain static files
-and must not depend on any other host.
+    python3 site/build.py      # writes docs/
 
-    python3 site/build.py            # writes docs/index.html and docs/guide.html
-
-Sources:
-    site/theme.css              shared design system (both pages)
     site/index.template.html    the landing page
-    site/guide.template.html    the documentation
-    site/fonts/*.woff2          JetBrains Mono, subset to latin + box drawing
+    site/guide.template.html    the docs
+    site/head.html, foot.html   shared by both, same for theme.css, site.js and icons.svg
+    site/assets, site/fonts     copied to docs/assets as they are, with .github/social-preview.png
 
-Edit the templates, re-run this, commit the result. `docs/` is what ships.
+The version number comes from Cargo.toml, so run this after a release bump too. Nothing on
+the pages loads from another host, except YouTube once someone presses play.
+
+Where the pictures come from: logo.webp and favicon.png are cut out of packaging/icons.
+app.webm, its poster app.webp and page-*.webp are the real app with sample profiles.
+video-*.webp are pictures from the two YouTube videos.
+
+Edit things in here, run this, commit docs/ with it. docs/ is what ships.
 """
-import base64
 import pathlib
+import re
+import shutil
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
-FONTS = HERE / "fonts"
 OUT = REPO / "docs"
-
-PAGES = [
-    ("index.template.html", "index.html"),
-    ("guide.template.html", "guide.html"),
-]
+ASSETS = OUT / "assets"
+PAGES = {"index.template.html": "index.html", "guide.template.html": "guide.html"}
 
 
-def data_uri(path: pathlib.Path, mime: str) -> str:
-    return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
-
-
-def tokens() -> dict:
-    return {
-        "__FONT_JB__": data_uri(FONTS / "JBMono-Regular.sub.woff2", "font/woff2"),
-        "__FONT_JB_BOLD__": data_uri(FONTS / "JBMono-Bold.sub.woff2", "font/woff2"),
-        "__ICON__": data_uri(
-            REPO / "packaging/icons/128x128/net.pigmentlab.Pigment.png", "image/png"
-        ),
-    }
-
-
-def build(src: pathlib.Path, dst: pathlib.Path, subs: dict) -> None:
-    html = src.read_text(encoding="utf-8")
-    # __THEME__ first: the stylesheet itself contains font and icon tokens.
-    html = html.replace("__THEME__", (HERE / "theme.css").read_text(encoding="utf-8"))
-    for token, value in subs.items():
-        html = html.replace(token, value)
-    leftover = [t for t in list(subs) + ["__THEME__"] if t in html]
-    if leftover:
-        raise SystemExit(f"{src.name}: unsubstituted tokens: {leftover}")
-    dst.write_text(html, encoding="utf-8")
-    print(f"  {dst.relative_to(REPO)}  {len(html.encode()) / 1024:.0f} KB")
+def read(name: str) -> str:
+    return (HERE / name).read_text(encoding="utf-8").strip()
 
 
 def main() -> int:
-    subs = tokens()
-    print("Building pigmentlab.net:")
-    for src_name, dst_name in PAGES:
-        build(HERE / src_name, OUT / dst_name, subs)
+    version = re.search(r'^version = "(.+?)"', (REPO / "Cargo.toml").read_text(), re.M).group(1)
+    # head first, it has the theme token in it
+    parts = [("__HEAD__", read("head.html")), ("__THEME__", read("theme.css")), ("__SCRIPT__", read("site.js")),
+             ("__ICONS__", read("icons.svg")), ("__FOOT__", read("foot.html")), ("__VERSION__", version)]
+
+    shutil.rmtree(ASSETS, ignore_errors=True)
+    ASSETS.mkdir(parents=True)
+    files = [*(HERE / "assets").iterdir(), *(HERE / "fonts").iterdir(), REPO / ".github/social-preview.png"]
+    for f in files:
+        shutil.copyfile(f, ASSETS / f.name)
+
+    print(f"Building pigmentlab.net, v{version}:")
+    for src, dst in PAGES.items():
+        html = read(src) + "\n"
+        for token, value in parts:
+            html = html.replace(token, value)
+        left = set(re.findall(r"__[A-Z_]+__", html))
+        gone = {a for a in re.findall(r"assets/[\w.-]+", html) if not (OUT / a).exists()}
+        if left or gone:
+            raise SystemExit(f"{src}: leftover tokens {left or '-'}, missing files {gone or '-'}")
+        (OUT / dst).write_text(html, encoding="utf-8")
+        print(f"  docs/{dst}  {len(html.encode()) / 1024:.0f} KB")
+    print(f"  docs/assets/  {len(files)} files, {sum(f.stat().st_size for f in ASSETS.iterdir()) / 1024:.0f} KB")
     return 0
 
 
