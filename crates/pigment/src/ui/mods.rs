@@ -81,6 +81,15 @@ pub fn build() -> gtk::Widget {
         .margin_end(18)
         .build();
 
+    let risk = gtk::Label::builder()
+        .label("Roblox says swapping its files <a href=\"https://en.help.roblox.com/hc/en-us/articles/56300668614548\">breaks its Terms</a>. If you don't want to risk your account, leave mods off.")
+        .use_markup(true)
+        .wrap(true)
+        .xalign(0.0)
+        .css_classes(["warning"])
+        .build();
+    page.append(&risk);
+
     let intro = gtk::Label::builder()
         .label("Mods replace Roblox assets through Sober's overlay. Enabled mods are applied to your active profile and take effect after you restart Roblox.")
         .wrap(true)
