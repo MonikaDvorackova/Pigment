@@ -78,7 +78,8 @@ There is no `.deb`, but one command does the whole source build and installs it
 for your user, into `~/.local`. Run it again to update:
 
 ```sh
-wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz && ./Pigment-main/packaging/install-debian.sh
+wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &&
+  ./Pigment-main/packaging/install-debian.sh
 ```
 
 It installs the apt build dependencies, **checks the GTK/libadwaita floors before
@@ -98,7 +99,8 @@ No Flatpak, no `.deb`. With GTK 4.12+, libadwaita 1.4+ and Rust 1.92+ on the
 host, this builds Pigment and installs it for your user, no root needed:
 
 ```sh
-wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz && make -C Pigment-main install PREFIX=$HOME/.local
+wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &&
+  make -C Pigment-main install PREFIX=$HOME/.local
 ```
 
 Make sure `$HOME/.local/bin` is on your `PATH`, then run `pigmentlab`. To install
