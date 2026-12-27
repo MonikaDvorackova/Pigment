@@ -222,8 +222,8 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
   <h2>Mods</h2>
   <p><b>Heads up:</b> Roblox says swapping its files <a href="https://en.help.roblox.com/hc/en-us/articles/56300668614548">breaks its Terms</a>, and that
     includes cursors, fonts and sounds. No mod is on until you turn it on, so leave them off if you don't want to risk your account.</p>
-  <p>Deleted your active profile in 0.2.4 or older while it had mods on? Sober still uses them, even though Pigment shows them as off. Look in
-    <code>asset_overlay</code> (<a href="#file-locations">here's where it is</a>) and delete them there.</p>
+  <p>Do mods still work even though Pigment shows them as off? 0.2.4 and older could leave them in Sober, for example when you deleted your active profile.
+    Look in <code>asset_overlay</code> (<a href="#file-locations">here's where it is</a>) and delete them there.</p>
   <p>Mods swap out game files. A mod is a folder laid out like Roblox's own files, for example
     <code>content/textures/Cursors/KeyboardMouse/ArrowCursor.png</code>. Sober has a folder for this called <code>asset_overlay</code>, and Pigment
     keeps it filled with whatever you turned on.</p>
@@ -247,7 +247,7 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
       again once the new profile is active.</li>
     <li>The <b>star</b> makes a profile active. It gets applied right away, and again every time you launch.</li>
     <li>The <b>play button</b> applies a profile without making it the active one. The next launch from Pigment or a <code>roblox://</code> link brings
-      your active profile back, so use the star if you want to play with it.</li>
+      your active profile back, so use the star if you want to play with it. If no profile is active yet, play does the same as the star.</li>
   </ul>
   <p>The active profile always wins. If you change one of its settings or flags somewhere else, like in Sober's own window, Pigment puts the profile's
     version back when you launch.</p>

@@ -164,7 +164,11 @@ impl ProfileStore {
             }
             Err(source) => return Err(ProfileError::Io { path, source }),
         };
-        serde_json::from_str(&text).map_err(|e| ProfileError::Parse(e.to_string()))
+        let mut profile: Profile =
+            serde_json::from_str(&text).map_err(|e| ProfileError::Parse(e.to_string()))?;
+        //a copy made by hand still has the old name inside, n save() goes by that
+        profile.name = name.to_string();
+        Ok(profile)
     }
 
     /// Save a profile, creating or overwriting its file atomically.
@@ -254,6 +258,11 @@ impl ProfileStore {
         sober: &SoberPaths,
     ) -> Result<ApplyReport, ProfileError> {
         let _lock = self.apply_lock()?;
+        //nothing active = no launch ever takes its mods back out, while the mods page shows em as
+        //off. so then its the active one from now on
+        if self.active().is_none() {
+            self.set_active(Some(&profile.name))?;
+        }
         self.apply_locked(profile, sober)
     }
 
@@ -461,6 +470,41 @@ mod tests {
         store.delete("main", &sober).unwrap();
         assert!(!in_sober.exists(), "sober still uses the mod");
         assert!(by_hand.exists() && installed.exists());
+    }
+
+    /// no launch takes it back out then, so the mods page has to know abt it
+    #[test]
+    fn applying_with_nothing_active_makes_it_the_active_one() {
+        let (_d, store) = store();
+        let home = tempfile::tempdir().unwrap();
+        let sober = fake_sober(home.path());
+        store.save(&Profile::new("main")).unwrap();
+        store.save(&Profile::new("alt")).unwrap();
+
+        store.apply(&store.load("main").unwrap(), &sober).unwrap();
+        assert_eq!(store.active().as_deref(), Some("main"));
+        //one is active now, so this is only til the next launch
+        store.apply(&store.load("alt").unwrap(), &sober).unwrap();
+        assert_eq!(store.active().as_deref(), Some("main"));
+    }
+
+    /// `cp main.json copy.json` still says main inside, so changing the copy wrote into main
+    #[test]
+    fn a_profile_copied_by_hand_goes_by_its_file_name() {
+        let (_d, store) = store();
+        let home = tempfile::tempdir().unwrap();
+        let sober = fake_sober(home.path());
+        let main = Profile::new("main");
+        store.save(&main).unwrap();
+        let dir = store.paths().profiles_dir();
+        fs::copy(dir.join("main.json"), dir.join("copy.json")).unwrap();
+        store.set_active(Some("copy")).unwrap();
+
+        store
+            .update_active(&sober, |p| p.mods.push("cursor".into()))
+            .unwrap();
+        assert_eq!(store.load("main").unwrap(), main, "main got overwritten");
+        assert_eq!(store.load("copy").unwrap().mods, ["cursor"]);
     }
 
     #[test]

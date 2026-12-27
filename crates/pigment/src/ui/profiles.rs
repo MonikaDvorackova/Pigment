@@ -161,10 +161,18 @@ fn populate(
         //apply now
         let apply = icon_button("media-playback-start-symbolic", "Apply to Sober now");
         {
-            let (store, sober, status, name) =
-                (store.clone(), sober.clone(), status.clone(), name.clone());
-            apply.connect_clicked(move |_| match store.load(&name) {
-                Ok(p) => match store.apply(&p, sober.paths()) {
+            let (store, sober, list, status, name) = (
+                store.clone(),
+                sober.clone(),
+                list.clone(),
+                status.clone(),
+                name.clone(),
+            );
+            apply.connect_clicked(move |_| {
+                let applied = store
+                    .load(&name)
+                    .and_then(|p| store.apply(&p, sober.paths()));
+                match applied {
                     Ok(rep) => {
                         let mut msg = format!("Applied “{name}”.");
                         if !rep.missing_mods.is_empty() {
@@ -177,8 +185,9 @@ fn populate(
                         set_ok(&status, &msg);
                     }
                     Err(e) => set_error(&status, &format!("Apply failed: {e}")),
-                },
-                Err(e) => set_error(&status, &format!("Could not load profile: {e}")),
+                }
+                //if nothing was active, its the active one now
+                populate(&list, &store, &sober, &status);
             });
         }
 
