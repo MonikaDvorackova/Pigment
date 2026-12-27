@@ -78,6 +78,19 @@
   </content_rating>
 
   <releases>
+    <release version="0.2.5" date="2026-12-27">
+      <description>
+        <p>A warning about mods, plus fixes for profiles and roblox:// links.</p>
+        <ul>
+          <li>The Mods page now says that mods break Roblox's Terms, with a link to Roblox's help page</li>
+          <li>Deleting the active profile takes its mods out of Sober too; they used to keep working while the Mods page showed them as off</li>
+          <li>The play button makes a profile the active one if no other profile is, so its mods show as on</li>
+          <li>Uninstalling and pigment-launch --unregister leave roblox:// links alone if another app has them by now</li>
+          <li>Changing a profile file that was copied by hand no longer overwrites the original</li>
+          <li>Settings: changing something back after Apply gets saved, instead of saying that nothing changed</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.4" date="2026-12-20">
       <description>
         <p>Checked against the Sober 1.8.0 refresh from 2026-12-16, plus a security update.</p>
