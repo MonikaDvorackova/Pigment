@@ -70,15 +70,17 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%;
+html { scroll-padding-top: 96px; -webkit-text-size-adjust: 100%;
   scrollbar-color: var(--line-2) transparent; }
+@media (prefers-reduced-motion: no-preference) { .smooth { scroll-behavior: smooth; } }
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 1.0625rem/1.6 var(--sans);
   overflow-x: clip; }
 body::before { content: ""; position: absolute; inset: 0 0 auto; height: 960px; z-index: -2; pointer-events: none;
   background: radial-gradient(58rem 32rem at 50% 15rem, color-mix(in srgb, var(--paint) 13%, transparent), transparent 72%); }
-/* faint in the middle, or they look like smudges on the letters */
+/* faint behind the text, or they look like smudges on the letters. --edge = where the text starts */
 #dust { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
-  mask-image: linear-gradient(90deg, #000 2%, rgb(0 0 0 / .22) 12% 88%, #000 98%); }
+  --edge: max(var(--pad), (100% - 1328px) / 2); --mid: .22;
+  mask-image: linear-gradient(90deg, #000 2%, rgb(0 0 0 / var(--mid)) var(--edge) calc(100% - var(--edge)), #000 98%); }
 ::selection { background: color-mix(in srgb, var(--paint) 45%, transparent); }
 :focus-visible { outline: 2px solid var(--paint); outline-offset: 3px; border-radius: 4px; }
 img, video { max-width: 100%; }
@@ -95,8 +97,8 @@ p a, li a { color: var(--paint); text-decoration-thickness: 1px; text-underline-
 p a:hover, li a:hover { text-decoration-thickness: 2px; }
 .wrap { width: min(100% - 2 * var(--pad), 1328px); margin-inline: auto; }
 
-/* top bar */
-.bar { position: fixed; z-index: 20; inset: 16px 16px auto; height: 58px; display: flex; align-items: center;
+/* top bar. the odd numbers keep its logo right above the left edge of the text */
+.bar { position: fixed; z-index: 20; inset: 16px max(16px, (100% - 1392px) / 2) auto; height: 58px; display: flex; align-items: center;
   gap: 4px; padding: 0 12px 0 calc(var(--pad) - 29px); border: 1px solid var(--line); border-radius: 16px;
   background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(12px);
   box-shadow: 0 14px 30px -22px var(--shade); font: 400 .9375rem/1 var(--mono); }
@@ -110,7 +112,7 @@ p a:hover, li a:hover { text-decoration-thickness: 2px; }
 .bar .i { width: 21px; height: 21px; }
 [data-theme="light"] .to-light, :root:not([data-theme="light"]) .to-dark { display: none; }
 @media (max-width: 720px) { .bar nav a:not(.keep) { display: none; } }
-@media (max-width: 400px) { .bar { inset-inline: 10px; } .bar a, .bar button { padding-inline: 9px; } }
+@media (max-width: 850px) { .bar { inset-inline: calc(var(--pad) - 10px); } .bar a, .bar button { padding-inline: 9px; } }
 @media (max-width: 385px) { .bar nav a:first-child { display: none; } }
 
 /* old site terminal window */
@@ -127,7 +129,7 @@ p a:hover, li a:hover { text-decoration-thickness: 2px; }
   border-radius: 8px; background: var(--sunk); color: var(--text); font: 400 .9375rem/1.65 var(--mono); }
 .run::before { content: "$"; color: var(--paint); font-weight: 700; }
 .run code { flex: 1; min-width: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
-.copy { flex: none; min-width: 4.4rem; padding: .12rem .5rem; border: 1px solid var(--line-2); border-radius: 6px; background: none;
+.copy { flex: none; min-width: 4.1rem; padding: .12rem .5rem; border: 1px solid var(--line-2); border-radius: 6px; background: none;
   color: var(--soft); font: 400 .8125rem/1.5 var(--mono); cursor: pointer; }
 .copy:hover { color: var(--text); border-color: var(--paint); }
 .copy.done { color: var(--good); border-color: var(--good); }
@@ -140,9 +142,10 @@ p a:hover, li a:hover { text-decoration-thickness: 2px; }
 .btn.main { background: var(--paint); border-color: var(--paint); color: var(--ink); }
 .btn.main:hover { background: color-mix(in srgb, var(--paint) 84%, var(--text)); }
 
-/* youtube, only a picture til u press it. the ring goes inside cuz .box cuts off anything outside */
-.clip { margin: 0; }
-.clip .box { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--line-2); border-radius: 12px; background: #17151d; }
+/* youtube, only a picture til u press it. the ring goes inside cuz .box cuts off anything outside.
+   200px is the smallest player youtube allows, n without both widths the ratio makes it wider than a phone */
+.clip { margin: 0; min-width: 0; }
+.clip .box { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 202px; overflow: hidden; border: 1px solid var(--line-2); border-radius: 12px; background: #17151d; }
 .clip .box > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .clip .box a:focus-visible { outline: 3px solid #fff; outline-offset: -6px; border-radius: 12px; }
 .clip .box img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
@@ -167,9 +170,10 @@ p a:hover, li a:hover { text-decoration-thickness: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, ::before, ::after { transition: none !important; animation: none !important; }
 }
+/* high contrast mode drops our colours n backgrounds, so underline whats selected */
+@media (forced-colors: active) { [aria-selected="true"] b, .toc [aria-current], .bar [aria-current] { text-decoration: underline; } }
 </style>
 <style>
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); gap: clamp(32px, 4.4vw, 72px);
@@ -218,7 +222,9 @@ h1 { font-size: clamp(3.1rem, 6.6vw, 5.75rem); line-height: 1; }
 .shell .in { padding: 16px 18px 20px; }
 .shell .hash:not(:first-child) { margin-top: 16px; }
 .shell .run { margin-top: 6px; }
-@media (min-width: 370px) { .shell .run span { white-space: nowrap; } }
+/* names move to the next line whole, n still wrap if the text is too big for that */
+.shell .run span { display: inline-block; max-width: 100%; }
+.shell .win:focus-visible { outline-offset: -5px; } /* inside, cuz the ring gets the colour for dark boxes */
 .typed code { animation: type .5s steps(30); }
 @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 .after { margin-top: 22px; color: var(--soft); }
@@ -250,6 +256,7 @@ h1 { font-size: clamp(3.1rem, 6.6vw, 5.75rem); line-height: 1; }
 .flips select { height: 38px; padding: 0 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
 .file { padding: 14px 18px 20px; font-size: .875rem; }
 .file p { padding-inline: 6px; margin-inline: -6px; border-radius: 4px; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.file p:has(b) { white-space: pre-wrap; } /* the ones u can change never get cut off */
 .file .you { color: var(--paint); font-weight: 700; }
 .file .at { color: var(--paint-2); font-weight: 700; }
 .file b { color: var(--paint); }
@@ -265,7 +272,7 @@ h1 { font-size: clamp(3.1rem, 6.6vw, 5.75rem); line-height: 1; }
   .flips input { appearance: auto; }
   .flips input::before { display: none; }
   .paints button::before { forced-color-adjust: none; }
-  .picks [aria-selected="true"]::after { background: Highlight; }
+  .paints [aria-pressed="true"]::before { outline-color: CanvasText; }
 }
 
 @media (max-width: 1040px) { .cards { grid-template-columns: 1fr 1fr; } }
@@ -285,11 +292,11 @@ h1 { font-size: clamp(3.1rem, 6.6vw, 5.75rem); line-height: 1; }
   .shell .in { padding: 14px 12px 14px; font-size: .875rem; }
   .shell .run { font-size: .875rem; }
 }
+@media (max-width: 500px) { .file { padding-inline: 12px; font-size: clamp(.66rem, 2.95vw, .75rem); letter-spacing: -.025em; } }
 @media (max-width: 440px) {
   .paints span { margin-right: 4px; white-space: nowrap; }
   .paints button { width: 34px; }
   .go { grid-template-columns: 1fr; }
-  .file { padding-inline: 12px; font-size: clamp(.66rem, 3.05vw, .75rem); letter-spacing: -.025em; }
 }
 </style>
 </head>
@@ -326,7 +333,7 @@ h1 { font-size: clamp(3.1rem, 6.6vw, 5.75rem); line-height: 1; }
   <div>
     <div class="name"><img src="assets/logo.webp" width="98" height="98" alt=""><h1>Pigment</h1></div>
     <p class="lead">Roblox on Linux, <span>minus the JSON.</span></p>
-    <p class="sub">Basically Bloxstrap for Linux. <a href="https://sober.vinegarhq.org/">Sober</a> runs Roblox, and Pigment is the app
+    <p class="sub">Basically Bloxstrap (now Corestrap) for Linux. <a href="https://sober.vinegarhq.org/">Sober</a> runs Roblox, and Pigment is the app
       where you change its settings, paste FastFlags, turn on mods and switch profiles.</p>
     <div class="go">
       <a class="btn main" href="#install">Install <svg class="i" aria-hidden="true"><use href="#i-down"/></svg></a>
@@ -361,37 +368,40 @@ h1 { font-size: clamp(3.1rem, 6.6vw, 5.75rem); line-height: 1; }
       <button type="button" role="tab" id="pick-other" aria-controls="on-other"><svg class="i" aria-hidden="true"><use href="#i-tux"/></svg><b>Anything else</b> Fedora, or whatever you run</button>
     </div>
     <div class="shell">
-      <div class="win" id="on-arch" role="tabpanel" aria-labelledby="pick-arch">
+      <div class="win" id="on-arch" role="tabpanel" aria-labelledby="pick-arch" tabindex="0">
         <header>arch — zsh</header>
         <div class="in">
           <p class="hash"># Sober first. skip this if you already have it</p>
           <div class="run"><code>flatpak install flathub org.vinegarhq.Sober</code><button class="copy js-only" type="button">copy</button></div>
           <p class="hash"># then Pigment. this one compiles on your PC</p>
-          <div class="run"><code>yay -S pigment-launcher</code><button class="copy js-only" type="button">copy</button></div>
+          <div class="run"><code>yay -S <span>pigment-launcher</span></code><button class="copy js-only" type="button">copy</button></div>
           <p class="hash"># or get the same thing already compiled</p>
           <div class="run"><code>yay -S <span>pigment-launcher-bin</span></code><button class="copy js-only" type="button">copy</button></div>
+          <p class="hash"># no yay? any AUR helper works, or <a href="guide.html#2-install-pigment">do it by hand</a></p>
           <p class="hash"># rather watch someone do it? <a href="#tutorial">here's the whole install</a></p>
         </div>
       </div>
-      <div class="win" id="on-debian" role="tabpanel" aria-labelledby="pick-debian">
+      <div class="win" id="on-debian" role="tabpanel" aria-labelledby="pick-debian" tabindex="0">
         <header>debian, ubuntu, mint, pop — bash</header>
         <div class="in">
           <p class="hash"># Ubuntu 24.04, Debian 13, Mint 22, Pop!_OS 24.04 or newer. older ones can't run Pigment, sorry</p>
           <p class="hash"># there's no .deb, so this builds the newest code for you. it asks before it installs Rust, Flatpak or Sober</p>
-          <div class="run"><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp;
+          <div class="run"><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xzm &amp;&amp;
 ./Pigment-main/packaging/install-debian.sh</code><button class="copy js-only" type="button">copy</button></div>
+          <p class="hash"># not in your app menu? log out and back in once</p>
           <p class="hash"># run it again when you want to update</p>
         </div>
       </div>
-      <div class="win" id="on-other" role="tabpanel" aria-labelledby="pick-other">
+      <div class="win" id="on-other" role="tabpanel" aria-labelledby="pick-other" tabindex="0">
         <header>anything else — bash</header>
         <div class="in">
           <p class="hash"># Sober first. skip this if you already have it</p>
           <div class="run"><code>flatpak install flathub org.vinegarhq.Sober</code><button class="copy js-only" type="button">copy</button></div>
           <p class="hash"># then Pigment, built from the newest code. you need Rust 1.92, GTK 4.12 and libadwaita 1.4 or newer, with their development files</p>
-          <div class="run"><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp;
+          <div class="run"><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xzm &amp;&amp;
 make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-only" type="button">copy</button></div>
           <p class="hash"># it goes into ~/.local, so you don't need root</p>
+          <p class="hash"># not in your app menu? put ~/.local/bin on your PATH, then log out and back in</p>
         </div>
       </div>
     </div>
@@ -413,7 +423,7 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
       </article>
       <article class="card">
         <img src="assets/page-mods.webp" width="832" height="468" loading="lazy" alt="Mods page: a crosshair cursor mod, turned on">
-        <div><h3><span>./</span>mods</h3><p>Swap the cursor, the font or other files that come with Roblox. Pigment checks them against your Roblox version and tells you how many will work.</p></div>
+        <div><h3><span>./</span>mods</h3><p>Swap the cursor, the font or other files that come with Roblox, and see how many of them work with your version. Heads up: Roblox says this <a href="guide.html#will-this-get-me-banned">breaks its Terms</a>.</p></div>
       </article>
       <article class="card">
         <img src="assets/page-profiles.webp" width="832" height="468" loading="lazy" alt="Profiles page: Alt, Main and Testing, Main is active">
@@ -527,6 +537,10 @@ var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function all(q, f) { document.querySelectorAll(q).forEach(f); }
 function keep(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
+//glide between sections, but only once the fonts are in. they change how tall the page is, n a link
+//straight to a section would glide to where it was before that
+addEventListener("load", function () { document.fonts.ready.then(function () { root.classList.add("smooth"); }); });
+
 //dark / light
 all("#flip", function (b) {
   function label() {
@@ -547,11 +561,12 @@ addEventListener("pageshow", function (e) {
   });
 });
 
-all(".copy", function (b) {
+all(".copy", function (b, i) {
+  var code = b.parentNode.querySelector("code");
+  code.id = "cmd-" + i; b.setAttribute("aria-describedby", code.id); //else screen readers just say "copy" 3 times
   b.setAttribute("aria-live", "polite");
   b.addEventListener("click", function () {
     function say(t) { b.textContent = t; clearTimeout(b.t); b.t = setTimeout(function () { b.textContent = "copy"; b.classList.remove("done"); }, 1500); }
-    var code = b.parentNode.querySelector("code");
     //no clipboard (plain http, old browser)? select it so ctrl+c works
     function byHand() { getSelection().selectAllChildren(code); say("ctrl+c"); }
     if (!navigator.clipboard) return byHand();

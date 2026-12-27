@@ -3,6 +3,10 @@ var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function all(q, f) { document.querySelectorAll(q).forEach(f); }
 function keep(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
+//glide between sections, but only once the fonts are in. they change how tall the page is, n a link
+//straight to a section would glide to where it was before that
+addEventListener("load", function () { document.fonts.ready.then(function () { root.classList.add("smooth"); }); });
+
 //dark / light
 all("#flip", function (b) {
   function label() {
@@ -23,11 +27,12 @@ addEventListener("pageshow", function (e) {
   });
 });
 
-all(".copy", function (b) {
+all(".copy", function (b, i) {
+  var code = b.parentNode.querySelector("code");
+  code.id = "cmd-" + i; b.setAttribute("aria-describedby", code.id); //else screen readers just say "copy" 3 times
   b.setAttribute("aria-live", "polite");
   b.addEventListener("click", function () {
     function say(t) { b.textContent = t; clearTimeout(b.t); b.t = setTimeout(function () { b.textContent = "copy"; b.classList.remove("done"); }, 1500); }
-    var code = b.parentNode.querySelector("code");
     //no clipboard (plain http, old browser)? select it so ctrl+c works
     function byHand() { getSelection().selectAllChildren(code); say("ctrl+c"); }
     if (!navigator.clipboard) return byHand();

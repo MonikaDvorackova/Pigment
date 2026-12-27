@@ -15,6 +15,7 @@ __HEAD__
 .toc { position: sticky; top: 98px; align-self: start; max-height: calc(100vh - 118px); overflow-y: auto; font: 400 .9375rem/1.4 var(--mono); }
 .toc summary { display: none; }
 .toc summary:focus-visible { outline-offset: -4px; }
+.toc a:focus-visible { outline-offset: -2px; }
 .toc p { margin: 18px 0 4px 10px; color: var(--dim); }
 .toc nav > p:first-child { margin-top: 0; }
 .toc a { display: block; padding: 4px 10px; border-radius: 7px; color: var(--soft); text-decoration: none; }
@@ -24,7 +25,7 @@ __HEAD__
 .toc [aria-current]::before { color: var(--paint); }
 
 /* specks stay in the margins here, nobody wants confetti behind a manual */
-#dust { mask-image: linear-gradient(90deg, #000 3%, transparent 13% 88%, #000 98%); }
+#dust { --edge: max(var(--pad), (100% - 1052px) / 2); --mid: 0; }
 
 h1 { font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; }
 .prose { font-size: 1.0625rem; line-height: 1.68; }
@@ -40,6 +41,9 @@ h1 { font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; }
 .prose b { color: var(--text); font-weight: 600; }
 .prose :is(p, li, h3) code { padding: .1em .36em; border: 1px solid var(--line); border-radius: 5px; background: var(--sunk); color: var(--text);
   font: 400 .875em/1.5 var(--mono); overflow-wrap: anywhere; }
+/* moves to the next line whole, "pigment-launch --" n "unregister" on 2 lines looks like 2 things.
+   not for ones with a comma or dot right after, that can end up alone on the next line */
+.prose .whole { display: inline-block; max-width: 100%; }
 .prose .run { margin: 14px 0; }
 .prose .clip { margin: 22px 0 26px; }
 
@@ -105,7 +109,8 @@ __ICONS__
 <section id="overview">
   <h2>What it is</h2>
   <p>Pigment is an app for <a href="https://sober.vinegarhq.org/">Sober</a>, which runs the Android version of Roblox on Linux.
-    Roblox's anti-cheat (Hyperion) blocks the Windows version under Wine, so Sober is the only way to play right now.</p>
+    Roblox's anti-cheat (Hyperion) blocks the Windows version under Wine. There are a few other ways to play on Linux by now, but Sober is the
+    one Pigment works with.</p>
   <p>Sober keeps its setup in a JSON file. It has a small settings window for the basics, but FastFlags, mods and switching
     between setups are all done by hand. Pigment puts all of that in one window.</p>
   <p>It doesn't replace Sober or change it. It edits the config file Sober already reads, puts your mods in the folder Sober
@@ -136,8 +141,13 @@ __ICONS__
   <h3 id="2-install-pigment">2. Get Pigment</h3>
   <p><b>Arch, CachyOS, EndeavourOS, Manjaro.</b> It's on the AUR.</p>
   <div class="run"><code>yay -S pigment-launcher</code><button class="copy js-only" type="button">copy</button></div>
-  <p>That one compiles on your PC. <code>pigment-launcher-bin</code> is the same release already compiled, so your CPU gets to chill.
-    <code>pigment-launcher-git</code> follows <code>main</code>, if you want new stuff before it's released.</p>
+  <p>That one compiles on your PC. <code class="whole">pigment-launcher-bin</code> is the same release already compiled, so your CPU gets to chill.
+    <code class="whole">pigment-launcher-git</code> follows <code>main</code>, if you want new stuff before it's released.</p>
+  <p>No <code>yay</code>? Any other AUR helper works too. Or do it by hand:</p>
+  <div class="run"><code>sudo pacman -S --needed git base-devel &amp;&amp;
+git clone https://aur.archlinux.org/pigment-launcher-bin.git &amp;&amp;
+cd pigment-launcher-bin &amp;&amp; makepkg -si</code><button class="copy js-only" type="button">copy</button></div>
+  <p>To update that one later, run <code>git pull &amp;&amp; makepkg -si</code> in the same folder.</p>
   <p id="arch-video">Rather watch than read? Here's the whole Arch install:</p>
   <figure class="clip">
     <div class="box"><a href="https://youtu.be/isQyiBBmBL0" data-yt="isQyiBBmBL0" data-title="Pigment Installation Guide for Arch Based Distro" aria-label="Play the Arch install video (loads YouTube)">
@@ -148,7 +158,7 @@ __ICONS__
   <p><b>Debian 13, Ubuntu 24.04, Mint 22, Pop!_OS 24.04, or newer.</b> There's no <code>.deb</code>, but one command does the whole thing.
     It gets what it needs from apt, checks your GTK and libadwaita before it builds anything, and sets up Rust if yours is too old.
     It asks before the bigger stuff.</p>
-  <div class="run"><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp;
+  <div class="run"><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xzm &amp;&amp;
 ./Pigment-main/packaging/install-debian.sh</code><button class="copy js-only" type="button">copy</button></div>
   <p>It builds the newest code on GitHub, so you can end up a bit ahead of the last release. Run it again whenever you want to update.</p>
   <p><b>Ubuntu 22.04, Debian 12, Mint 21 and Pop!_OS 22.04 can't run Pigment</b>, sadly. Their libadwaita is older than 1.4, and there's no
@@ -156,10 +166,10 @@ __ICONS__
     newer version of your distro.</p>
 
   <p><b>Anything else.</b> Build it yourself, from the newest code too:</p>
-  <div class="run"><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &amp;&amp;
+  <div class="run"><code>wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xzm &amp;&amp;
 make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-only" type="button">copy</button></div>
   <p>It goes into <code>~/.local</code>, so you don't need root. Make sure <code>~/.local/bin</code> is on your <code>PATH</code>. For the whole
-    system, run <code>make build &amp;&amp; sudo make install PREFIX=/usr CARGO=true</code> inside <code>Pigment-main</code> instead. The last bit
+    system, run <code>make build &amp;&amp; sudo make install PREFIX=/usr CARGO=true</code> inside <code class="whole">Pigment-main</code> instead. The last bit
     stops it from compiling again as root.</p>
   <ul>
     <li><b>Fedora:</b> run <code>sudo dnf install gcc make wget rust cargo gtk4-devel libadwaita-devel</code> first.</li>
@@ -170,7 +180,9 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
 
 <section id="first-run">
   <h2>First run</h2>
-  <p>Open Pigment from your app menu, or type <code>pigmentlab</code> in a terminal. Home tells you if Sober is installed, which build you have,
+  <p>Open Pigment from your app menu, or type <code>pigmentlab</code> in a terminal. Not there right after installing it into <code>~/.local</code>? Log out
+    and back in once, so your system notices the new folder. Still nothing? Then put <code>~/.local/bin</code> on your <code>PATH</code> yourself.</p>
+  <p>Home tells you if Sober is installed, which build you have,
     which Roblox version it downloaded, and if its config file is there. Press <b>Launch Roblox</b> to start it. If Sober has never run, open it
     once so it makes its config, and the other pages wake up.</p>
   <p>Home also looks for a newer Sober on Flathub and tells you when there is one. Don't ignore that. Sober gets rebuilt every few weeks and keeps
@@ -191,7 +203,8 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
 
 <section id="fastflags">
   <h2>FastFlags</h2>
-  <p>FastFlags are Roblox's hidden engine settings. Pigment uses the exact same JSON as Bloxstrap, so anything made for Windows pastes right in.</p>
+  <p>FastFlags are Roblox's hidden engine settings. Pigment uses the same JSON as Bloxstrap (now called Corestrap), so flags made for Windows paste
+    right in. It's pickier, though: they need the curly brackets around them, and no comments or extra commas.</p>
   <ul>
     <li><b>Apply FastFlags</b> checks the JSON and saves it.</li>
     <li><b>Clear All</b> removes every flag.</li>
@@ -199,10 +212,18 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
   </ul>
   <p>Roblox only listens to <a href="https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569">the flags on its own list</a>
     these days. Anything else you paste gets saved, but Roblox ignores it.</p>
+  <p>Sober's developers <a href="https://vinegarhq.org/Sober/Configuration/index.html">don't recommend or support FastFlags</a>, so if something acts up,
+    take out the ones you added. The exception is two texture flags on <a href="https://vinegarhq.org/Sober/Troubleshooting.html">their troubleshooting
+    page</a>, against crashes when your graphics card runs out of memory. <b>Clear All</b> deletes those too, and there's no undo, so copy your flags
+    somewhere first.</p>
 </section>
 
 <section id="mods">
   <h2>Mods</h2>
+  <p><b>Heads up:</b> Roblox says swapping its files <a href="https://en.help.roblox.com/hc/en-us/articles/56300668614548">breaks its Terms</a>, and that
+    includes cursors, fonts and sounds. No mod is on until you turn it on, so leave them off if you don't want to risk your account.</p>
+  <p>Deleted your active profile while it had mods on? Sober still uses them, even though Pigment shows them as off. Look in <code>asset_overlay</code>
+    (<a href="#file-locations">here's where it is</a>) and delete them there.</p>
   <p>Mods swap out game files. A mod is a folder laid out like Roblox's own files, for example
     <code>content/textures/Cursors/KeyboardMouse/ArrowCursor.png</code>. Sober has a folder for this called <code>asset_overlay</code>, and Pigment
     keeps it filled with whatever you turned on.</p>
@@ -264,7 +285,8 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
   <p>Your Sober is probably old. Look at the build date on Home, because the version number (<code>1.8.0</code> right now) stays the same between
     builds. If Pigment says there's an update, run <code>flatpak update org.vinegarhq.Sober</code> and try again.</p>
   <h3 id="settings-fastflags-say-there-s-no-config">Settings or FastFlags say there's no config</h3>
-  <p>Start Roblox through Sober once so it makes <code>config.json</code>, then open the page again.</p>
+  <p>Start Roblox through Sober once so it makes <code>config.json</code>, then open the page again. Still there? Then the file probably has a typo in it.
+    Fix it, or move the file somewhere else and start Sober once, which makes a fresh one.</p>
   <h3 id="the-default-launcher-switch-doesn-t-stick">Links still open the wrong app</h3>
   <p>Turn the default launcher switch off and on again.</p>
   <p>If Play opens a browser tab, you probably had Pigment 0.2.2 or older, which saved something <code>xdg-open</code> couldn't read. Update, open
@@ -275,13 +297,18 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
     Pigment keeps trying. If you restart Discord in the middle of a game, your status comes back with the next game you join. The normal, Flatpak
     (Discord, Canary, Vesktop) and Snap versions all work.</p>
   <h3 id="a-mod-or-preset-does-nothing">A mod does nothing</h3>
-  <p>It only works if Roblox still has a file in that spot. Roblox 2.745 took most files out of the app, including every sound, and downloads them when it
-    needs them, so older sound mods might be dead. The Mods page shows how many files of each mod still match.</p>
+  <p>It only works if Roblox still has a file in that spot. The sounds, for example, don't come with the app anymore. Roblox downloads them when it needs
+    them, so older sound mods might be dead. The Mods page shows how many files of each mod still match.</p>
   <h3 id="uninstalling">I want it gone</h3>
-  <p>First turn your mods off and press <b>Restore original Sober config</b> in Settings. Uninstalling Pigment doesn't undo what's already in Sober.</p>
-  <p>If Pigment is your default launcher, run <code>pigment-launch --unregister</code> as your normal user next. That gives <code>roblox://</code> links
-    back to whatever had them before. Then remove the package. If you built it yourself, run <code>make uninstall PREFIX=$HOME/.local</code> in
-    <code>Pigment-main</code>, with the same <code>PREFIX</code> you installed it with, and with <code>sudo</code> if that was <code>/usr</code>.</p>
+  <p>Uninstalling Pigment doesn't undo what's already in Sober, so do that first. Turn your mods off, and press <b>Restore original Sober config</b> in
+    Settings. Then look in <code>asset_overlay</code> (<a href="#file-locations">here's where it is</a>). Delete whatever is left from mods, and if there's an
+    <code class="whole">asset_overlay.pre-pigment</code> next to it, move your own files back.</p>
+  <p><b>Installed it into <code>~/.local</code>?</b> Run <code>make uninstall PREFIX=$HOME/.local</code> in the <code class="whole">Pigment-main</code> folder,
+    then delete it. The uninstall also gives <code>roblox://</code> links back to whatever had them before Pigment, or to Sober if there was nothing. If you
+    use another app for them now, pick it again afterwards.</p>
+  <p><b>From the AUR, or in <code>/usr</code>?</b> If Pigment is your default launcher, run <code class="whole">pigment-launch --unregister</code> as your normal
+    user, so the links go back. Then remove the package, or run <code>sudo make uninstall PREFIX=/usr</code> in the <code class="whole">Pigment-main</code> folder.</p>
+  <p>Your profiles and installed mods stay in <code>~/.config/pigment/</code>. Delete that too if you don't want them anymore.</p>
 </section>
 
 <section id="file-locations">
@@ -298,9 +325,16 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
 <section id="faq">
   <h2>FAQ</h2>
   <h3 id="will-this-get-me-banned">Will this get me banned?</h3>
-  <p>Pigment only uses what Sober has a place for: its config file and its mod folder. It doesn't touch the Roblox client or the anti-cheat, and Roblox
-    ignores FastFlags it doesn't allow. But Sober is unofficial, and it warns you itself that Roblox could ban people for it by accident. Nobody can
-    promise you it won't happen.</p>
+  <p>For settings and FastFlags, probably not. Roblox is fine with <a href="https://en.help.roblox.com/hc/en-us/articles/56300668614548">tools that change
+    settings it allows</a>, and it ignores flags that aren't on its list. <a href="https://devforum.roblox.com/t/a-reminder-about-third-party-apps-launchers-and-extensions/5027773/35">Its
+    staff say</a> Sober and things like it are okay as long as they leave Roblox and its files alone, and that they never go after them on purpose.</p>
+  <p><b>Mods don't leave its files alone.</b> In December 2026 Roblox <a href="https://devforum.roblox.com/t/a-reminder-about-third-party-apps-launchers-and-extensions/5027773">spelled
+    out</a> that swapping things like cursors and fonts breaks its Terms. If you don't want to risk your account, don't turn any on, and
+    <a href="#mods">make sure none are left</a>.</p>
+  <p><b>Activity is a maybe.</b> That page and its Discord status read Sober's logs on your PC, once you've opened it. The same post is against reading logs in
+    ways that get around Roblox's privacy controls, and it doesn't say if this counts.</p>
+  <p>And Sober is still unofficial. It <a href="https://sober.vinegarhq.org/notice.txt">warns you itself</a> that your account could get in trouble for using
+    it, so nobody can promise you that nothing will ever happen.</p>
   <h3 id="can-i-run-two-accounts-at-once">Can I run two accounts at once?</h3>
   <p>Nope, one at a time. Profiles won't help either, they switch your setup and not your account.</p>
   <h3 id="do-my-windows-bloxstrap-mods-work">Do my Bloxstrap mods from Windows work?</h3>
@@ -323,8 +357,8 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
   <h2>Terms, the short version</h2>
   <p>Pigment is free and comes with no warranty. If something breaks, nobody owes you anything.</p>
   <p>It's unofficial. Roblox Corporation and VinegarHQ didn't make it, don't endorse it and don't sponsor it. Their names and trademarks belong to them.</p>
-  <p>Using it is your call and your risk. Roblox's Terms of Use and Community Standards still count for you, and whatever happens to your account
-    is on you. Don't use Pigment to cheat or to break their rules.</p>
+  <p>Using it is your call and your risk. Roblox's Terms of Use and Community Standards still count for you, and whatever happens to your account is on
+    you. They don't allow mods, so turning one on is your own decision. Apart from that, don't use Pigment to cheat or to break their rules.</p>
   <p>The version that counts is <a href="https://github.com/SpeeNotPee/Pigment/blob/main/TERMS.md">TERMS.md</a>.</p>
 </section>
 
@@ -335,7 +369,7 @@ make -C Pigment-main install PREFIX=$HOME/.local</code><button class="copy js-on
   <ul>
     <li>ask Flathub if there's a newer Sober, when you open the Home page</li>
     <li>ask Roblox what a game is called, using the game's public ID</li>
-    <li>get the list of downloadable mods from GitHub, the first time you open the Mods page</li>
+    <li>get the list of downloadable mods from GitHub, the first time you open the Mods page after starting Pigment</li>
     <li>download one of those mods when you press Install, sometimes from someone else's site, and check it against a saved checksum</li>
   </ul>
   <p>If you turn on the Discord thing, Pigment tells the Discord app on your PC what you're playing. Discord takes it from there.</p>

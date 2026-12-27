@@ -1,6 +1,6 @@
 # Terms of Use
 
-_Last updated: 26 July 2026_
+_Last updated: 27 December 2026_
 
 Pigment ("the Software") is free, open-source, community-maintained software
 distributed under the [MIT License](LICENSE). By downloading, installing, or
@@ -40,8 +40,13 @@ Using unofficial clients is at your own risk.
 
 Pigment uses only Sober's documented, sanctioned mechanisms. Do **not** use
 Pigment to cheat, exploit, automate ("bot"), run multiple simultaneous accounts
-for abuse, or otherwise violate Roblox's rules or applicable law. Features that
-Roblox or Sober treat as abusive are intentionally not provided.
+for abuse, or otherwise violate Roblox's rules or applicable law. Pigment does not
+run several Roblox clients at once or automate play.
+
+Mods are the one exception. They replace Roblox files, which
+[Roblox says](https://en.help.roblox.com/hc/en-us/articles/56300668614548)
+violates its Terms of Use. No mod is active until you turn it on, and turning one
+on is your decision and your risk.
 
 ## 5. Limitation of liability
 

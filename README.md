@@ -10,7 +10,7 @@ A Bloxstrap-style Roblox launcher for Linux: settings, profiles, FastFlags and m
 <img src=".github/demo.gif" alt="Pigment demo: turn on GameMode, paste a FastFlags preset, enable a crosshair mod, switch profiles, then launch Roblox" width="940">
 
 [Sober](https://sober.vinegarhq.org/) is the runtime that actually runs Roblox on
-Linux. Roblox Player can't run under Wine (Hyperion anti-cheat blocks it), so Sober is the only working method. Sober works well, and it
+Linux. Roblox Player can't run under Wine (Hyperion anti-cheat blocks it), so Sober runs the Android version instead. It works well, and it
 has a small settings window for the basics, but FastFlags, mods and switching
 between setups mean editing JSON and copying files by hand. Pigment gives you a real
 GUI on top of it: settings, profiles, FastFlags, mods, and one-click launching.
@@ -29,7 +29,10 @@ safely rewriting its config, composing mods into its overlay, launching it, and
 - **FastFlags** — a validating JSON editor in Bloxstrap's exact format, so Windows
   presets paste straight in.
 - **Mods** — file overlays via Sober's sanctioned `asset_overlay`, validated
-  against the real Roblox APK asset tree.
+  against the real Roblox APK asset tree. None are on until you turn them on.
+  Roblox says replacing its files, like cursors and fonts,
+  [violates its Terms](https://en.help.roblox.com/hc/en-us/articles/56300668614548),
+  so that's at your own risk.
 - **Default launcher** — opt-in, reversible takeover of the `roblox://` handler.
 
 ## Requirements
@@ -79,7 +82,7 @@ There is no `.deb`, but one command does the whole source build and installs it
 for your user, into `~/.local`. Run it again to update:
 
 ```sh
-wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &&
+wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xzm &&
   ./Pigment-main/packaging/install-debian.sh
 ```
 
@@ -101,7 +104,7 @@ libadwaita 1.4+ with their development files, this builds Pigment and installs i
 for your user, no root needed:
 
 ```sh
-wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xz &&
+wget -qO- https://github.com/SpeeNotPee/Pigment/archive/refs/heads/main.tar.gz | tar xzm &&
   make -C Pigment-main install PREFIX=$HOME/.local
 ```
 
@@ -124,6 +127,8 @@ On Arch, remove the package. Anywhere else, run this in the source folder
 make uninstall PREFIX=$HOME/.local   # match your install PREFIX
 ```
 
+What to do about your mods, your Sober settings and `roblox://` links is
+[in the docs](https://pigmentlab.net/guide.html#uninstalling).
 
 ## Feedback & bug reports
 
