@@ -1,0 +1,45 @@
+#builds the tarball the pigment-launcher-bin aur pkg downloads n attaches it to the release.
+#ubuntu 24.04 on purpose: oldest distro we support, so the binary runs on anything newer (arch too)
+name: Release binary
+on:
+  release:
+    types: [published]
+  #by hand, for a release thats missing its tarball
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, like v0.2.4
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.event.release.tag_name }}
+
+jobs:
+  binary:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          #this job can write to the repo, dont leave the token around for 131 crates' build scripts
+          persist-credentials: false
+      - name: System deps
+        run: sudo apt-get update && sudo apt-get install -y libgtk-4-dev libadwaita-1-dev
+      #the runner ships stable rust, so no toolchain action needed
+      - name: Build
+        run: |
+          make install PREFIX=/usr DESTDIR="$PWD/stage"
+          install -Dm644 LICENSE stage/usr/share/licenses/pigment-launcher-bin/LICENSE
+      - name: Integration (the exact binaries ppl get)
+        run: docker/integration.sh stage/usr/bin
+      #no --clobber: the aur pkg pins the sha256, so a tarball never gets swapped after the fact
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tarball="pigment-launcher-${TAG#v}-x86_64.tar.gz"
+          tar -C stage --owner=0 --group=0 -czf "$tarball" usr
+          gh release upload "$TAG" "$tarball"
