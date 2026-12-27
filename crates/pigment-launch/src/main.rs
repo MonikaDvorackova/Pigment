@@ -39,7 +39,7 @@ fn unregister() -> ExitCode {
     };
     match protocol::restore_previous(&paths) {
         Ok(()) => {
-            println!("pigment-launch: roblox:// handler restored, launcher entry removed");
+            println!("pigment-launch: pigment doesn't open roblox:// links anymore, launcher entry removed");
             ExitCode::SUCCESS
         }
         Err(e) => {

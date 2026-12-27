@@ -98,8 +98,16 @@ python3 - "$XDG_CONFIG_HOME/pigment/state.json" <<'PY'
 import json,sys
 p=sys.argv[1]; s=json.load(open(p)); s["previous_handlers"]={"x-scheme-handler/roblox":"other-launcher.desktop"}; json.dump(s,open(p,"w"))
 PY
+xdg-mime default net.pigmentlab.Pigment.Launcher.desktop x-scheme-handler/roblox
 "$BIN_DIR/pigment-launch" --unregister >/dev/null
 [ "$(xdg-mime query default x-scheme-handler/roblox)" = org.vinegarhq.Sober.desktop ] && ok "fell back to sober" || fail "no sober fallback"
+
+echo "--unregister leaves links alone that another app has by now"
+xdg-mime default third-launcher.desktop x-scheme-handler/roblox
+xdg-mime default net.pigmentlab.Pigment.Launcher.desktop x-scheme-handler/roblox-player
+"$BIN_DIR/pigment-launch" --unregister >/dev/null
+[ "$(xdg-mime query default x-scheme-handler/roblox)" = third-launcher.desktop ] && ok "roblox:// stayed with the other app" || fail "took roblox:// from the other app: $(xdg-mime query default x-scheme-handler/roblox)"
+[ "$(xdg-mime query default x-scheme-handler/roblox-player)" = org.vinegarhq.Sober.desktop ] && ok "roblox-player:// was still ours, given back" || fail "roblox-player not given back"
 
 echo
 echo "integration: $pass checks passed"

@@ -189,11 +189,16 @@ fn desktop_id_exists(id: &str) -> bool {
     dirs.iter().any(|d| d.join(id).is_file())
 }
 
-/// switch back: give each scheme to whoever had it b4 (sober if unknown/gone), delete the
-/// generated desktop file, n forget the saved handlers. also what `pigment-launch --unregister` runs
+/// switch back: give each scheme we still have to whoever had it b4 (sober if unknown/gone),
+/// delete the generated desktop file, n forget the saved handlers. also what
+/// `pigment-launch --unregister` runs
 pub fn restore_previous(paths: &PigmentPaths) -> Result<(), ProtocolError> {
     let mut state = State::load(paths);
     for scheme in ROBLOX_SCHEMES {
+        //another app has it by now, so its not ours to give away
+        if current_handler(scheme).is_some_and(|h| h != PIGMENT_DESKTOP) {
+            continue;
+        }
         let target = state
             .previous_handlers
             .get(*scheme)
