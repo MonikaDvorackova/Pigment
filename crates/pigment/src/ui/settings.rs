@@ -5,9 +5,9 @@ use std::rc::Rc;
 use adw::prelude::*;
 use pigment_core::{Config, ProfileStore, Sober};
 
-/// switch rows + what they showed at build time, so apply only writes what u touched
+/// switch rows + whats saved for them, so apply only writes what u touched
 type SwitchRows = Rc<RefCell<Vec<(&'static str, adw::SwitchRow, bool)>>>;
-/// combo rows w/ their option list (may include an unknown value sober wrote) + start index
+/// combo rows w/ their option list (may include an unknown value sober wrote) + saved index
 type ComboRows = Rc<RefCell<Vec<(&'static str, adw::ComboRow, Vec<String>, u32)>>>;
 
 /// more auto generated cause I cannot be bothed to write all of this
@@ -169,7 +169,17 @@ pub fn build() -> gtk::Widget {
                 status.set_text("Nothing changed.");
                 return;
             }
-            match save_settings(&config_path, &changed) {
+            let saved = save_settings(&config_path, &changed);
+            if saved.is_ok() {
+                //whats on screen is whats saved now. w/o this, flipping a row back said "Nothing changed."
+                for (_, row, initial) in switches.borrow_mut().iter_mut() {
+                    *initial = row.is_active();
+                }
+                for (_, row, _, initial) in combos.borrow_mut().iter_mut() {
+                    *initial = row.selected();
+                }
+            }
+            match saved {
                 Ok(Some(profile)) => status.set_text(&format!(
                     "Saved to profile “{profile}”. Restart Roblox to apply."
                 )),
