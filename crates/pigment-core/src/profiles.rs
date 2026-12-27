@@ -176,8 +176,18 @@ impl ProfileStore {
     }
 
     /// Delete a profile. Deleting a missing profile is not an error.
-    pub fn delete(&self, name: &str) -> Result<(), ProfileError> {
+    /// the active one takes its mods out of sober first, else they keep working in there while
+    /// the mods page shows em as off
+    pub fn delete(&self, name: &str, sober: &SoberPaths) -> Result<(), ProfileError> {
         let path = self.profile_file(name)?;
+        let _lock = self.apply_lock()?;
+        if self.active().as_deref() == Some(name) {
+            let overlay = sober.asset_overlay_dir();
+            mods::clear_overlay(&overlay).map_err(|source| ProfileError::Io {
+                path: overlay,
+                source,
+            })?;
+        }
         match fs::remove_file(&path) {
             Ok(()) => Ok(()),
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
@@ -394,7 +404,7 @@ mod tests {
 
     #[test]
     fn save_load_list_delete_roundtrip() {
-        let (_d, store) = store();
+        let (d, store) = store();
         let mut p = Profile::new("main");
         p.settings.insert("use_opengl".into(), Value::Bool(true));
         p.fflags.insert("DFIntTest".into(), Value::from(3));
@@ -404,22 +414,53 @@ mod tests {
         assert_eq!(store.list().unwrap(), vec!["main".to_string()]);
         assert_eq!(store.load("main").unwrap(), p);
 
-        store.delete("main").unwrap();
+        store
+            .delete("main", &SoberPaths::from_home(d.path()))
+            .unwrap();
         assert!(store.list().unwrap().is_empty());
         assert!(matches!(store.load("main"), Err(ProfileError::NotFound(_))));
     }
 
     #[test]
     fn active_pointer_tracks_and_validates() {
-        let (_d, store) = store();
+        let (d, store) = store();
         assert_eq!(store.active(), None);
         store.save(&Profile::new("alt")).unwrap();
         store.set_active(Some("alt")).unwrap();
         assert_eq!(store.active().as_deref(), Some("alt"));
 
         // Pointing at a deleted profile reads as no active profile.
-        store.delete("alt").unwrap();
+        store
+            .delete("alt", &SoberPaths::from_home(d.path()))
+            .unwrap();
         assert_eq!(store.active(), None);
+    }
+
+    /// its mods used to stay in sober, while the mods page showed em as off
+    #[test]
+    fn deleting_the_active_profile_takes_its_mods_out_of_sober() {
+        let (_d, store) = store();
+        let home = tempfile::tempdir().unwrap();
+        let sober = fake_sober(home.path());
+        let installed = store.paths().mods_dir().join("cursor/content/x.png");
+        fs::create_dir_all(installed.parent().unwrap()).unwrap();
+        fs::write(&installed, b"mod").unwrap();
+        let mut main = Profile::new("main");
+        main.mods = vec!["cursor".into()];
+        store.save(&main).unwrap();
+        store.save(&Profile::new("other")).unwrap();
+        store.set_active(Some("main")).unwrap();
+        store.apply_active(&sober).unwrap();
+        let in_sober = sober.asset_overlay_dir().join("content/x.png");
+        let by_hand = sober.asset_overlay_dir().join("content/mine.png");
+        fs::write(&by_hand, b"mine").unwrap();
+
+        store.delete("other", &sober).unwrap();
+        assert!(in_sober.exists(), "other wasnt the active one");
+
+        store.delete("main", &sober).unwrap();
+        assert!(!in_sober.exists(), "sober still uses the mod");
+        assert!(by_hand.exists() && installed.exists());
     }
 
     #[test]
@@ -479,7 +520,9 @@ mod tests {
                 "{bad}"
             );
             assert!(store.set_active(Some(bad)).is_err());
-            assert!(store.delete(bad).is_err());
+            assert!(store
+                .delete(bad, &SoberPaths::from_home(dir.path()))
+                .is_err());
         }
         assert!(!dir.path().join("x.json").exists());
         assert!(store.list().unwrap().is_empty());

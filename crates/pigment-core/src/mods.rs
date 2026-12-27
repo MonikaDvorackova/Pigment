@@ -258,6 +258,10 @@ pub fn compose_overlay(
 
 /// take out everything pigment placed. hand placed files stay
 pub fn clear_overlay(overlay_dir: impl AsRef<Path>) -> io::Result<()> {
+    //no manifest = nothing in there is ours, n composing would move it all to the backup
+    if !manifest_path(overlay_dir.as_ref()).exists() {
+        return Ok(());
+    }
     compose_overlay(overlay_dir, &[]).map(|_| ())
 }
 
@@ -471,6 +475,15 @@ mod tests {
         assert!(overlay.exists());
         assert!(!overlay.join("content/x.png").exists());
         assert!(unmanaged_overlay_files(&overlay).unwrap().is_empty());
+    }
+
+    #[test]
+    fn clear_overlay_leaves_one_pigment_never_touched_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        let overlay = dir.path().join("asset_overlay");
+        write_file(&overlay, "content/hand.png", b"mine");
+        clear_overlay(&overlay).unwrap();
+        assert!(overlay.join("content/hand.png").exists());
     }
 
     #[test]

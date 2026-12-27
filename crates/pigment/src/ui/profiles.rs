@@ -244,10 +244,14 @@ fn populate(
                 super::confirm(
                     btn,
                     &format!("Delete “{name}”?"),
-                    "The profile file is removed. Your mods stay installed.",
+                    if is_active {
+                        "The profile file is removed and its mods get turned off. They stay installed."
+                    } else {
+                        "The profile file is removed. Your mods stay installed."
+                    },
                     "Delete",
                     move || {
-                        if let Err(e) = store.delete(&name) {
+                        if let Err(e) = store.delete(&name, sober.paths()) {
                             set_error(&status, &format!("Could not delete: {e}"));
                             return;
                         }
